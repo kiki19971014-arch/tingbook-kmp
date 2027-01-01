@@ -1,1 +1,166 @@
-# placeholder
+# P5: iOS 14-16 / TrollStore unsigned IPA 云端出包链路
+# 工具链锁定：macos-15 + Xcode 16.4 + Kotlin 2.2.10（不可升 Xcode 26）。
+# 后续升级路径：待 macos-15 于 2027-08-02 弃用 / 2027-11-29 下线时，
+# 统一升级 Kotlin >= 2.2.21（首个支持 Xcode 26 的版本）+ macos-latest + 最新 Xcode，
+# 并同步重验 MobileVLCKit 3.6.x 与 Ktor Darwin 引擎；本阶段不改动。
+name: Build iOS IPA (TrollStore)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'shared/**'
+      - 'iosApp/**'
+      - '.github/workflows/ios-ipa.yml'
+      - 'gradle.properties'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+
+concurrency:
+  group: ios-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DEVELOPER_DIR: /Applications/Xcode_16.4.app/Contents/Developer
+  TINGBOOK_CI: "1"
+
+jobs:
+  build-ipa:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      # 1. 检出
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      # 2. JDK 21（Kotlin/Native 工具链要求）
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      # 3. Gradle 缓存与构建
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      # 4. 核验 Xcode 16.4
+      - name: Verify Xcode 16.4
+        run: |
+          xcodebuild -version
+          xcodebuild -version | grep -q 'Xcode 16.4' || {
+            echo '::error::Xcode 16.4 is required (Kotlin 2.2.10 does not support Xcode 26)' >&2
+            exit 1
+          }
+
+      # 5. 核验 MobileVLCKit podspec（deployment_target <= 14.0 与 :http-cookies 支持）
+      - name: Verify MobileVLCKit podspec
+        run: |
+          SPEC="$(find ~/Library/Caches/CocoaPods -path '*MobileVLCKit/3.6*/MobileVLCKit.podspec' 2>/dev/null | head -n 1 || true)"
+          if [ -n "$SPEC" ]; then
+            pod ipc spec "$SPEC" | grep -E 'deployment_target|http-cookies' || true
+          else
+            echo '[ci] podspec cache not warm yet; verify after pod install'
+          fi
+
+      # 缓存 CocoaPods 与 DerivedData（私有仓库控额度关键）
+      - name: Cache CocoaPods and DerivedData
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/CocoaPods
+            ~/Library/Developer/Xcode/DerivedData
+          key: ios-${{ runner.os }}-pods-${{ hashFiles('iosApp/Podfile.lock') }}
+          restore-keys: |
+            ios-${{ runner.os }}-pods-
+
+      # 6 + 7. 编译 shared 双架构并合成 XCFramework
+      - name: Build TingBookShared.xcframework
+        run: bash iosApp/Scripts/build_xcframework.sh
+
+      # 8. CocoaPods 安装 MobileVLCKit ~> 3.6.0
+      - name: Pod install
+        run: |
+          cd iosApp
+          pod install --repo-update
+
+      # 8.1 Pod install 后硬校验：MobileVLCKit podspec deployment_target <= 14.0 且 Podfile.lock checksum 已刷新
+      - name: Verify MobileVLCKit podspec and Podfile.lock after pod install
+        run: |
+          SPEC="$(find ~/Library/Caches/CocoaPods -path '*MobileVLCKit/3.6*/MobileVLCKit.podspec' 2>/dev/null | head -n 1 || true)"
+          if [ -z "$SPEC" ]; then
+            echo '::error::MobileVLCKit 3.6.x podspec not found in CocoaPods cache after pod install' >&2
+            exit 1
+          fi
+          JSON="$(pod ipc spec "$SPEC")"
+          DEPLOYMENT_TARGET="$(printf '%s' "$JSON" | grep -oE '"deployment_target"[[:space:]]*:[[:space:]]*"[0-9]+(\.[0-9]+)*"' | head -n 1 | grep -oE '[0-9]+(\.[0-9]+)*')"
+          if [ -z "$DEPLOYMENT_TARGET" ]; then
+            DEPLOYMENT_TARGET="$(printf '%s' "$JSON" | grep -oE '"platforms"[[:space:]]*:[[:space:]]*\{[^}]*"ios"[[:space:]]*:[[:space:]]*"[0-9]+(\.[0-9]+)*"' | head -n 1 | grep -oE '"ios"[[:space:]]*:[[:space:]]*"[0-9]+(\.[0-9]+)*' | grep -oE '[0-9]+(\.[0-9]+)*')"
+          fi
+          echo "[ci] MobileVLCKit deployment_target=${DEPLOYMENT_TARGET}"
+          if [ -z "$DEPLOYMENT_TARGET" ]; then
+            echo '::error::Cannot read iOS deployment_target from MobileVLCKit podspec' >&2
+            exit 1
+          fi
+          MAJOR="$(printf '%s' "$DEPLOYMENT_TARGET" | cut -d. -f1)"
+          MINOR="$(printf '%s' "$DEPLOYMENT_TARGET" | cut -d. -f2)"
+          if [ "$MAJOR" -gt 14 ] || { [ "$MAJOR" -eq 14 ] && [ "$MINOR" -gt 0 ]; }; then
+            echo "::error::MobileVLCKit deployment_target ${DEPLOYMENT_TARGET} > 14.0, breaks iOS 14 support" >&2
+            exit 1
+          fi
+          echo "[ci] MobileVLCKit deployment_target ${DEPLOYMENT_TARGET} <= 14.0 OK"
+          CHECKSUM="$(awk '/^SPEC CHECKSUMS:/{flag=1;next} flag && /^  MobileVLCKit:/{print $NF; exit}' iosApp/Podfile.lock)"
+          echo "[ci] Podfile.lock MobileVLCKit checksum=${CHECKSUM}"
+          if [ -z "$CHECKSUM" ] || printf '%s' "$CHECKSUM" | grep -qE '^0+$'; then
+            echo '::error::Podfile.lock MobileVLCKit checksum is still placeholder; refresh via pod install --repo-update' >&2
+            exit 1
+          fi
+
+      # 9. 无签名归档（保留 Payload/iosApp.app/Frameworks）
+      - name: Archive unsigned
+        run: |
+          xcodebuild \
+            -workspace iosApp/iosApp.xcworkspace \
+            -scheme iosApp \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            OTHER_LDFLAGS='$(inherited) -Wl,-no_adhoc_codesign' \
+            -archivePath build/iosApp.xcarchive \
+            archive
+
+      # 10. 组装完整 Payload
+      - name: Assemble Payload
+        run: |
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R build/iosApp.xcarchive/Products/Applications/iosApp.app Payload/
+          ls -la Payload/iosApp.app/Frameworks || true
+
+      # 11. 安装 ldid
+      - name: Install ldid
+        run: brew install ldid
+
+      # 12. 遍历全部 Mach-O 伪签
+      - name: Fake sign all Mach-O
+        run: bash iosApp/Scripts/fake_sign.sh Payload
+
+      # 13. 自检 entitlements（脚本内已断言无 platform-application）
+      - name: Verify entitlements
+        run: ldid -e Payload/iosApp.app/iosApp
+
+      # 14. 打包 IPA
+      - name: Pack IPA
+        run: /usr/bin/zip -qry TingBook.ipa Payload
+
+      # 15. 上传产物（14 天）
+      - name: Upload IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TingBook-iOS14-16-IPA
+          path: TingBook.ipa
+          retention-days: 14
