@@ -1,0 +1,28 @@
+# Gradle / Kotlin
+.gradle/
+.kotlin/
+build/
+**/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Xcode / CocoaPods
+Pods/
+iosApp/Pods/
+iosApp/iosApp.xcworkspace/
+*.xcuserdata/
+*.xcuserstate/
+DerivedData/
+*.ipa
+*.xcarchive
+Payload/
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+.vscode/
+
+# Local signing / credentials
+*.mobileprovision
+*.p12
+*.cer

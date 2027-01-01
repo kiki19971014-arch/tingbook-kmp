@@ -1,0 +1,8 @@
+platform :ios, '14.0'
+
+target 'iosApp' do
+  use_frameworks!
+  # P5 §0.2 / §1.2：全量 MobileVLCKit 单引擎，兼容 iOS 14-16。
+  # CI 步骤 5 首个验证项：podspec deployment_target <= 14.0 与 :http-cookies 支持。
+  pod 'MobileVLCKit', '~> 3.6.0'
+end
