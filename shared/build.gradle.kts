@@ -34,8 +34,18 @@ kotlin {
     }
     jvm()
     if (iosEnabled) {
-        iosArm64()
-        iosSimulatorArm64()
+        iosArm64 {
+            binaries.framework {
+                baseName = "TingBookShared"
+                freeCompilerArgs += "-Xobjc-class-name=TBS"
+            }
+        }
+        iosSimulatorArm64 {
+            binaries.framework {
+                baseName = "TingBookShared"
+                freeCompilerArgs += "-Xobjc-class-name=TBS"
+            }
+        }
     }
 
     sourceSets {
@@ -62,10 +72,4 @@ kotlin {
             implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.9.0")
         }
     }
-}
-
-// Kotlin/Native 的 framework {} DSL 在 Windows 宿主不可解析；
-// iOS framework 命名与 ObjC 类名前缀仅在 macOS CI 上由独立脚本配置，保证 Windows 零影响。
-if (iosEnabled && org.gradle.internal.os.OperatingSystem.current().isMacOsX) {
-    apply(from = rootProject.file("iosApp/gradle/ios-framework.gradle.kts"))
 }
