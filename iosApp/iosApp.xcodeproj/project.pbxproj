@@ -25,7 +25,22 @@
 		B10000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* SettingsView.swift */; };
 		B10000000000000000000011 /* CallbackAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* CallbackAdapters.swift */; };
 		B20000000000000000000001 /* TingBookShared.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
+		B20000000000000000000002 /* TingBookShared.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		S10000000000000000000005 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				B20000000000000000000002 /* TingBookShared.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		F10000000000000000000001 /* iosAppApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = iosAppApp.swift; sourceTree = "<group>"; };
@@ -162,6 +177,7 @@
 				S10000000000000000000004 /* Embed Shared XCFramework (local dev only) */,
 				S10000000000000000000001 /* Sources */,
 				S10000000000000000000002 /* Frameworks */,
+				S10000000000000000000005 /* Embed Frameworks */,
 				S10000000000000000000003 /* Resources */,
 			);
 			buildRules = (
