@@ -4,7 +4,7 @@ import WebKit
 
 /// 百度网盘登录页：提取 BDUSS Cookie 并持久化到 Keychain + P3 镜像。
 /// WKWebView 与 CookieExtractor 由 class 控制器持有，避免 SwiftUI struct 无法赋值/weak self。
-final class BaiduLoginController: NSObject {
+final class BaiduLoginController: NSObject, ObservableObject {
     let webView = WKWebView(frame: .zero)
     var onCookies: ((String) -> Void)?
     private var extractor: CookieExtractor?
@@ -77,7 +77,7 @@ struct BaiduLoginView: View {
     private func attachExtractor() {
         let cookieBinding = $cookieText
         let statusBinding = $status
-        controller.onCookies = { header in
+        controller.onCookies = { (header: String) in
             cookieBinding.wrappedValue = header
             if CookieExtractor.hasAuthCookie(header, source: "BAIDU") {
                 statusBinding.wrappedValue = "已检测到 BDUSS，可保存"

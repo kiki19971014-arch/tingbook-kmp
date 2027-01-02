@@ -33,7 +33,7 @@ final class SettingsObserveBridge: ObservableObject {
                 )
             }
         }
-        cancelHandle = DarwinPlatformRegistration.shared.observeSettingsFlows(callback)
+        cancelHandle = DarwinPlatformRegistration.shared.observeSettingsFlows(callback: callback)
     }
 
     deinit {

@@ -64,8 +64,8 @@ final class VlcKitEngineSink: NSObject, EngineSink {
         let indices = SharedCommands.shared.replaceItemsIndices(command: command)
         let newTracks = SharedCommands.shared.replaceItemsTracks(command: command)
         for (offset, index) in indices.enumerated() {
-            guard offset < newTracks.count, tracks.indices.contains(Int(index)) else { continue }
-            tracks[Int(index)] = newTracks[offset]
+            guard offset < newTracks.count, tracks.indices.contains(Int(truncating: index)) else { continue }
+            tracks[Int(truncating: index)] = newTracks[offset]
         }
         if tracks.indices.contains(currentIndex) && indices.contains(where: { $0.intValue == Int32(currentIndex) }) {
             let current = tracks[currentIndex]

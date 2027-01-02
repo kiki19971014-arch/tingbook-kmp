@@ -39,7 +39,7 @@ struct PlayerView: View {
                 Text("倍速")
                 ForEach([0.75, 1.0, 1.25, 1.5, 2.0], id: \.self) { value in
                     Button(String(format: "%.2g", value)) {
-                        speed = value
+                        speed = Float(value)
                         pumpOnMain(SharedEvents.shared.speed(speed: speed))
                     }
                 }

@@ -38,7 +38,7 @@ final class DarwinBootstrap {
 
     func register() {
         DarwinPlatformRegistration.shared.register()
-        DarwinPlatformRegistration.shared.registerCredentialsProvider(DarwinCredentialsProvider())
+        DarwinPlatformRegistration.shared.registerCredentialsProvider(provider: DarwinCredentialsProvider())
 
         // Keychain → P3 镜像同步（动态 Provider 为唯一读取来源）
         let kc = KeychainStore.shared
@@ -61,7 +61,7 @@ final class DarwinBootstrap {
         let callback = SettingsSnapshotCallbackAdapter { [weak self] _, _, audioFocus, _, _, _, _, _ in
             self?.audioSession.configure(audioFocusEnabled: audioFocus)
         }
-        settingsCancel = DarwinPlatformRegistration.shared.observeSettingsFlows(callback)
+        settingsCancel = DarwinPlatformRegistration.shared.observeSettingsFlows(callback: callback)
     }
 
     func flushProgress() {

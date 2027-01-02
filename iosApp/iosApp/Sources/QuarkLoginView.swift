@@ -5,7 +5,7 @@ import WebKit
 /// 夸克网盘登录页：WKWebView + CookieExtractor + Keychain + P3 镜像同步。
 /// iOS 14 兼容：无 .task / .refreshable / AsyncImage / NavigationStack / setCookiePolicy(.all)。
 /// WKWebView 与 CookieExtractor 由 class 控制器持有，避免 SwiftUI struct 无法赋值/weak self。
-final class QuarkLoginController: NSObject {
+final class QuarkLoginController: NSObject, ObservableObject {
     let webView = WKWebView(frame: .zero)
     var onCookies: ((String) -> Void)?
     private var extractor: CookieExtractor?
@@ -81,7 +81,7 @@ struct QuarkLoginView: View {
     private func attachExtractor() {
         let cookieBinding = $cookieText
         let statusBinding = $status
-        controller.onCookies = { header in
+        controller.onCookies = { (header: String) in
             cookieBinding.wrappedValue = header
             if CookieExtractor.hasAuthCookie(header, source: "QUARK") {
                 statusBinding.wrappedValue = "已检测到 __puus，可保存"

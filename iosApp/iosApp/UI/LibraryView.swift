@@ -30,7 +30,7 @@ struct LibraryView: View {
                                 Text("\(book.trackCount) 集 · \(sourceLabel(book.source))")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
-                                if let pos = positions[book.id]?.longValue, pos > 0 {
+                                if let pos = positions[book.id]?.int64Value, pos > 0 {
                                     Text("上次进度 \(pos / 1000) 秒")
                                         .font(.caption2)
                                         .foregroundColor(.secondary)
