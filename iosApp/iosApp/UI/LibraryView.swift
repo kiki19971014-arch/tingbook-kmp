@@ -110,7 +110,7 @@ struct LibraryView: View {
                 columns: [GridItem](repeating: GridItem(.flexible(), spacing: 8), count: 3),
                 spacing: 8
             ) {
-                ForEach(items, id: uniqueId) { item in
+                ForEach(items) { item in
                     LibraryCardView(
                         item: item,
                         accent: .orange,
@@ -155,10 +155,6 @@ struct LibraryView: View {
                 .disabled(root.refreshing)
             }
         }
-    }
-
-    private func uniqueId(_ item: DarwinLibraryItem) -> String {
-        item.isFolder ? "folder:\(item.groupId)" : "book:\(item.bookId)"
     }
 
     private func load() {

@@ -106,7 +106,7 @@ struct QuarkLoginView: View {
         status = "正在校验夸克登录态与下载签名…"
         let savingBinding = $saving
         let statusBinding = $status
-        let presentationBinding = $presentation
+        let presentationBinding = presentation
         let onSavedCopy = onSaved
         let adapter = DarwinValidateCallbackAdapter { finalCookie, error in
             DispatchQueue.main.async {

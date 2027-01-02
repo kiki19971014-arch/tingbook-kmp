@@ -63,3 +63,10 @@ func vlcLocalOptions() -> [String] {
 /// RemoteProfile.ua 映射：QUARK -> QUARK_CLIENT_UA、BAIDU -> PAN_UA、其余 -> WEB_UA，
 /// 因此以 "LOCAL" 命中 else 分支取得 WEB_UA，避免在 Swift 侧重复硬编码 Chrome UA。
 let loginWebViewUA = DarwinPlatformRegistration.shared.remoteProfileUa(sourceName: "LOCAL")
+
+/// 书架网格条目统一标识（Folder 与 BookItem 共用同一 SwiftUI ForEach）
+extension DarwinLibraryItem: Identifiable {
+    var id: String {
+        isFolder ? "folder:\(groupId)" : "book:\(bookId)"
+    }
+}

@@ -102,7 +102,7 @@ struct BaiduLoginView: View {
         status = "正在校验百度登录态…"
         let savingBinding = $saving
         let statusBinding = $status
-        let presentationBinding = $presentation
+        let presentationBinding = presentation
         let onSavedCopy = onSaved
         let adapter = DarwinValidateCallbackAdapter { finalCookie, error in
             DispatchQueue.main.async {
