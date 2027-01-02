@@ -54,12 +54,12 @@ struct SettingsView: View {
                 Section(header: Text("凭据与缓存")) {
                     Button("清空夸克登录") {
                         KeychainStore.shared.remove(for: "quark_cookie")
-                        DarwinPlatformRegistration.removeSetting(key: "quark_cookie")
+                        DarwinPlatformRegistration.shared.removeSetting(key: "quark_cookie")
                         status = "已清空夸克 Cookie"
                     }
                     Button("清空百度登录") {
                         KeychainStore.shared.remove(for: "baidu_cookie")
-                        DarwinPlatformRegistration.removeSetting(key: "baidu_cookie")
+                        DarwinPlatformRegistration.shared.removeSetting(key: "baidu_cookie")
                         status = "已清空百度 Cookie"
                     }
                     Button("重置本地目录授权") {
@@ -75,40 +75,39 @@ struct SettingsView: View {
     }
 
     private func load() {
-        serverUrl = DarwinPlatformRegistration.settingsString(key: "server_url", default: "")
-        username = DarwinPlatformRegistration.settingsString(key: "username", default: "")
-        password = DarwinPlatformRegistration.settingsString(key: "password", default: "")
-        rootPath = DarwinPlatformRegistration.settingsString(key: "root_path", default: "")
-        themeMode = DarwinPlatformRegistration.settingsString(key: "theme_mode", default: "system")
-        colorPalette = DarwinPlatformRegistration.settingsString(key: "color_palette", default: "classic")
-        introEnabled = DarwinPlatformRegistration.settingsBoolean(key: "intro_enabled", default: true, commit: false)
-        introSeconds = Int(DarwinPlatformRegistration.settingsInt(key: "intro_seconds", default: 45, commit: false))
-        outroEnabled = DarwinPlatformRegistration.settingsBoolean(key: "outro_enabled", default: true, commit: false)
-        outroSeconds = Int(DarwinPlatformRegistration.settingsInt(key: "outro_seconds", default: 30, commit: false))
-        audioFocus = DarwinPlatformRegistration.settingsBoolean(key: "audio_focus", default: true, commit: false)
-        prefetchWifi = DarwinPlatformRegistration.settingsBoolean(
+        serverUrl = DarwinPlatformRegistration.shared.settingsString(key: "server_url", default: "")
+        username = DarwinPlatformRegistration.shared.settingsString(key: "username", default: "")
+        password = DarwinPlatformRegistration.shared.settingsString(key: "password", default: "")
+        rootPath = DarwinPlatformRegistration.shared.settingsString(key: "root_path", default: "")
+        themeMode = DarwinPlatformRegistration.shared.settingsString(key: "theme_mode", default: "system")
+        colorPalette = DarwinPlatformRegistration.shared.settingsString(key: "color_palette", default: "classic")
+        introEnabled = DarwinPlatformRegistration.shared.settingsBoolean(key: "intro_enabled", default: true)
+        introSeconds = Int(DarwinPlatformRegistration.shared.settingsInt(key: "intro_seconds", default: 45, commit: false))
+        outroEnabled = DarwinPlatformRegistration.shared.settingsBoolean(key: "outro_enabled", default: true)
+        outroSeconds = Int(DarwinPlatformRegistration.shared.settingsInt(key: "outro_seconds", default: 30, commit: false))
+        audioFocus = DarwinPlatformRegistration.shared.settingsBoolean(key: "audio_focus", default: true)
+        prefetchWifi = DarwinPlatformRegistration.shared.settingsBoolean(
             key: "duration_prefetch_on_wifi",
-            default: true,
-            commit: false
+            default: true
         )
     }
 
     private func saveWebDav() {
-        DarwinPlatformRegistration.putSettingsString(key: "server_url", value: serverUrl, commit: true)
-        DarwinPlatformRegistration.putSettingsString(key: "username", value: username, commit: true)
-        DarwinPlatformRegistration.putSettingsString(key: "password", value: password, commit: true)
-        DarwinPlatformRegistration.putSettingsString(key: "root_path", value: rootPath, commit: true)
+        DarwinPlatformRegistration.shared.putSettingsString(key: "server_url", value: serverUrl, commit: true)
+        DarwinPlatformRegistration.shared.putSettingsString(key: "username", value: username, commit: true)
+        DarwinPlatformRegistration.shared.putSettingsString(key: "password", value: password, commit: true)
+        DarwinPlatformRegistration.shared.putSettingsString(key: "root_path", value: rootPath, commit: true)
         KeychainStore.shared.set(username, for: "webdav_user")
         KeychainStore.shared.set(password, for: "webdav_pass")
         status = "WebDAV 已保存"
     }
 
     private func saveSkip() {
-        DarwinPlatformRegistration.putSettingsBoolean(key: "intro_enabled", value: introEnabled, commit: true)
-        DarwinPlatformRegistration.putSettingsInt(key: "intro_seconds", value: Int32(introSeconds), commit: true)
-        DarwinPlatformRegistration.putSettingsBoolean(key: "outro_enabled", value: outroEnabled, commit: true)
-        DarwinPlatformRegistration.putSettingsInt(key: "outro_seconds", value: Int32(outroSeconds), commit: true)
-        pumpOnMain(SharedEvents.globalSkip(settings: TBSSkipSettings(
+        DarwinPlatformRegistration.shared.putSettingsBoolean(key: "intro_enabled", value: introEnabled, commit: true)
+        DarwinPlatformRegistration.shared.putSettingsInt(key: "intro_seconds", value: Int32(introSeconds), commit: true)
+        DarwinPlatformRegistration.shared.putSettingsBoolean(key: "outro_enabled", value: outroEnabled, commit: true)
+        DarwinPlatformRegistration.shared.putSettingsInt(key: "outro_seconds", value: Int32(outroSeconds), commit: true)
+        pumpOnMain(SharedEvents.shared.globalSkip(settings: SkipSettings(
             introEnabled: introEnabled,
             introSeconds: Int32(introSeconds),
             outroEnabled: outroEnabled,

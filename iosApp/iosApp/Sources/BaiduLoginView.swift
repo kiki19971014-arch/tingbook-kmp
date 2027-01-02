@@ -1,20 +1,52 @@
 import SwiftUI
+import TingBookShared
 import WebKit
 
 /// 百度网盘登录页：提取 BDUSS Cookie 并持久化到 Keychain + P3 镜像。
+/// WKWebView 与 CookieExtractor 由 class 控制器持有，避免 SwiftUI struct 无法赋值/weak self。
+final class BaiduLoginController: NSObject {
+    let webView = WKWebView(frame: .zero)
+    var onCookies: ((String) -> Void)?
+    private var extractor: CookieExtractor?
+
+    lazy var finishHandler: () -> Void = { [weak self] in
+        self?.scheduleExtraction()
+    }
+
+    func attach() {
+        guard extractor == nil else { return }
+        let extractor = CookieExtractor(webView: webView) { [weak self] header in
+            DispatchQueue.main.async {
+                self?.onCookies?(header)
+            }
+        }
+        self.extractor = extractor
+        if let url = URL(string: "https://pan.baidu.com/") {
+            webView.load(URLRequest(url: url))
+        }
+    }
+
+    func scheduleExtraction() {
+        extractor?.scheduleExtraction()
+    }
+
+    func extractNow() {
+        extractor?.extractNow()
+    }
+}
+
 struct BaiduLoginView: View {
     @Environment(\.presentationMode) private var presentation
+    @StateObject private var controller = BaiduLoginController()
     @State private var cookieText = ""
     @State private var status = "请在 WebView 中登录百度网盘"
-    private let webView = WKWebView(frame: .zero)
-    private var extractor: CookieExtractor?
 
     var body: some View {
         VStack(spacing: 8) {
             HStack {
                 Button("返回") { presentation.wrappedValue.dismiss() }
                 Spacer()
-                Button("读取 Cookie") { extractor?.extractNow() }
+                Button("读取 Cookie") { controller.extractNow() }
             }
             .padding(.horizontal)
 
@@ -24,9 +56,7 @@ struct BaiduLoginView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal)
 
-            BaiduWebViewContainer(webView: webView, onFinish: { [weak self] in
-                self?.extractor?.scheduleExtraction()
-            })
+            BaiduWebViewContainer(webView: controller.webView, onFinish: controller.finishHandler)
 
             ScrollView {
                 Text(cookieText.isEmpty ? "尚未提取到 Cookie" : cookieText)
@@ -45,26 +75,22 @@ struct BaiduLoginView: View {
     }
 
     private func attachExtractor() {
-        guard extractor == nil else { return }
-        let extractor = CookieExtractor(webView: webView) { header in
-            DispatchQueue.main.async {
-                self.cookieText = header
-                if CookieExtractor.hasAuthCookie(header, source: "BAIDU") {
-                    self.status = "已检测到 BDUSS，可保存"
-                }
+        let cookieBinding = $cookieText
+        let statusBinding = $status
+        controller.onCookies = { header in
+            cookieBinding.wrappedValue = header
+            if CookieExtractor.hasAuthCookie(header, source: "BAIDU") {
+                statusBinding.wrappedValue = "已检测到 BDUSS，可保存"
             }
         }
-        self.extractor = extractor
-        if let url = URL(string: "https://pan.baidu.com/") {
-            webView.load(URLRequest(url: url))
-        }
+        controller.attach()
     }
 
     private func saveCookie(_ cookie: String) {
         guard !cookie.isEmpty else { return }
         KeychainStore.shared.set(cookie, for: "baidu_cookie")
-        DarwinPlatformRegistration.putSettingsString(key: "baidu_cookie", value: cookie, commit: true)
-        DarwinPlatformRegistration.saveCredentialSnapshot(
+        DarwinPlatformRegistration.shared.putSettingsString(key: "baidu_cookie", value: cookie, commit: true)
+        DarwinPlatformRegistration.shared.saveCredentialSnapshot(
             quarkCookie: KeychainStore.shared.string(for: "quark_cookie") ?? "",
             baiduCookie: cookie
         )

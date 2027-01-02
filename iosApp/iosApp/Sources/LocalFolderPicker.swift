@@ -1,11 +1,12 @@
 import Foundation
 import SwiftUI
+import TingBookShared
 import UIKit
 import UniformTypeIdentifiers
 
 /// 本地文件夹授权（iOS 14.0+）：
 /// UIDocumentPickerViewController(forOpeningContentTypes: [.folder], asCopy: false) +
-/// security-scoped bookmarkData(.withSecurityScope)，重启 resolve 并 startAccessingSecurityScopedResource()。
+/// security-scoped bookmark（iOS 下隐式安全域，不使用 macOS-only .withSecurityScope）+ startAccessingSecurityScopedResource()。
 struct LocalFolderPicker: UIViewControllerRepresentable {
     let onPick: (URL) -> Void
 
@@ -44,14 +45,14 @@ final class LocalBookmarkStore {
     func saveBookmark(for url: URL) {
         do {
             let data = try url.bookmarkData(
-                options: [.withSecurityScope],
+                options: [],
                 includingResourceValuesForKeys: nil,
                 relativeTo: nil
             )
             UserDefaults.standard.set(data, forKey: key)
-            DarwinPlatformRegistration.putSettingsString(key: "local_root", value: url.path, commit: true)
+            DarwinPlatformRegistration.shared.putSettingsString(key: "local_root", value: url.path, commit: true)
         } catch {
-            DarwinPlatformRegistration.logDiagnostics(tag: "Bookmark", message: "save failed: \(error)")
+            DarwinPlatformRegistration.shared.logDiagnostics(tag: "Bookmark", message: "save failed: \(error)")
         }
     }
 
@@ -60,7 +61,7 @@ final class LocalBookmarkStore {
         var stale = false
         guard let url = try? URL(
             resolvingBookmarkData: data,
-            options: [.withSecurityScope],
+            options: [],
             relativeTo: nil,
             bookmarkDataIsStale: &stale
         ) else { return nil }
@@ -69,6 +70,6 @@ final class LocalBookmarkStore {
 
     func clear() {
         UserDefaults.standard.removeObject(forKey: key)
-        DarwinPlatformRegistration.removeSetting(key: "local_root")
+        DarwinPlatformRegistration.shared.removeSetting(key: "local_root")
     }
 }

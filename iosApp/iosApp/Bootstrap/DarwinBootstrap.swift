@@ -2,14 +2,14 @@ import Foundation
 import TingBookShared
 
 /// 动态凭据 Provider：每次 current() 从 Keychain + P3 PlaybackCredentials 镜像实时读取，禁止启动快照。
-final class DarwinCredentialsProvider: NSObject, TBSRemoteCredentialsProvider {
-    func current() -> TBSRemoteCredentials {
+final class DarwinCredentialsProvider: NSObject, RemoteCredentialsProvider {
+    func current() -> RemoteCredentials {
         let kc = KeychainStore.shared
         let quark = kc.string(for: "quark_cookie") ?? ""
         let baidu = kc.string(for: "baidu_cookie") ?? ""
         let user = kc.string(for: "webdav_user") ?? ""
         let pass = kc.string(for: "webdav_pass") ?? ""
-        return DarwinPlatformRegistration.makeRemoteCredentials(
+        return DarwinPlatformRegistration.shared.makeRemoteCredentials(
             quarkCookie: quark,
             baiduCookie: baidu,
             webDavUser: user,
@@ -17,10 +17,10 @@ final class DarwinCredentialsProvider: NSObject, TBSRemoteCredentialsProvider {
         )
     }
 
-    func updateQuarkCookie(_ cookie: String) {
+    func updateQuarkCookie(cookie: String) {
         guard !cookie.isEmpty else { return }
         KeychainStore.shared.set(cookie, for: "quark_cookie")
-        DarwinPlatformRegistration.updateQuarkCookieMirror(cookie: cookie)
+        DarwinPlatformRegistration.shared.updateQuarkCookieMirror(cookie: cookie)
     }
 }
 
@@ -28,7 +28,7 @@ final class DarwinCredentialsProvider: NSObject, TBSRemoteCredentialsProvider {
 final class DarwinBootstrap {
     static let shared = DarwinBootstrap()
 
-    private(set) var coordinator: TBSPlaybackCoordinator?
+    private(set) var coordinator: PlaybackCoordinator?
     private(set) var sink: VlcKitEngineSink?
     private(set) var audioSession = AudioSessionManager()
     private(set) var nowPlaying = NowPlayingController()
@@ -37,34 +37,34 @@ final class DarwinBootstrap {
     private init() {}
 
     func register() {
-        DarwinPlatformRegistration.register()
-        DarwinPlatformRegistration.registerCredentialsProvider(DarwinCredentialsProvider())
+        DarwinPlatformRegistration.shared.register()
+        DarwinPlatformRegistration.shared.registerCredentialsProvider(DarwinCredentialsProvider())
 
         // Keychain → P3 镜像同步（动态 Provider 为唯一读取来源）
         let kc = KeychainStore.shared
-        DarwinPlatformRegistration.saveCredentialSnapshot(
+        DarwinPlatformRegistration.shared.saveCredentialSnapshot(
             quarkCookie: kc.string(for: "quark_cookie") ?? "",
             baiduCookie: kc.string(for: "baidu_cookie") ?? ""
         )
 
         let engineSink = VlcKitEngineSink()
         sink = engineSink
-        let playbackCoordinator = DarwinPlatformRegistration.createPlaybackCoordinator(sink: engineSink)
+        let playbackCoordinator = DarwinPlatformRegistration.shared.createPlaybackCoordinator(sink: engineSink)
         coordinator = playbackCoordinator
         engineSink.coordinator = playbackCoordinator
 
-        audioSession.configure(audioFocusEnabled: DarwinPlatformRegistration.settingsBoolean(
+        audioSession.configure(audioFocusEnabled: DarwinPlatformRegistration.shared.settingsBoolean(
             key: "audio_focus",
-            default: true,
-            commit: false
+            default: true
         ))
 
-        settingsCancel = DarwinPlatformRegistration.observeSettingsFlows { [weak self] _, _, audioFocus, _, _, _, _, _ in
+        let callback = SettingsSnapshotCallbackAdapter { [weak self] _, _, audioFocus, _, _, _, _, _ in
             self?.audioSession.configure(audioFocusEnabled: audioFocus)
         }
+        settingsCancel = DarwinPlatformRegistration.shared.observeSettingsFlows(callback)
     }
 
     func flushProgress() {
-        pumpOnMain(SharedEvents.flushProgress())
+        pumpOnMain(SharedEvents.shared.flushProgress())
     }
 }

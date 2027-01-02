@@ -1,12 +1,14 @@
 import Foundation
 import MediaPlayer
+import TingBookShared
 
 /// 锁屏 NowPlayingInfo 与 MPRemoteCommandCenter（iOS 13+，满足 iOS 14 底线）。
 /// 所有命令均 pump P4 PlaybackEvent 到主线程协调器；跳片头片尾绑定 SkipIntro/SkipOutro。
+/// 注：changeRateCommand 为 iOS 15+ API，iOS 14 目标不注册远程调速，调速保留在 App 内 UI。
 final class NowPlayingController {
     private let center = MPNowPlayingInfoCenter.default()
     private let remote = MPRemoteCommandCenter.shared()
-    private var track: TBSTrack?
+    private var track: Track?
     private var positionMs: Int64 = 0
     private var durationMs: Int64 = 0
     private var rate: Float = 1.0
@@ -17,39 +19,34 @@ final class NowPlayingController {
         registered = true
 
         remote.playCommand.addTarget { [weak self] _ in
-            self?.pump(.togglePlay())
+            self?.pump(SharedEvents.shared.togglePlay())
             return .success
         }
         remote.pauseCommand.addTarget { [weak self] _ in
-            self?.pump(.pauseActive())
+            self?.pump(SharedEvents.shared.pauseActive())
             return .success
         }
         remote.nextTrackCommand.addTarget { [weak self] _ in
-            self?.pump(.next())
+            self?.pump(SharedEvents.shared.next())
             return .success
         }
         remote.previousTrackCommand.addTarget { [weak self] _ in
-            self?.pump(.previous())
+            self?.pump(SharedEvents.shared.previous())
             return .success
         }
         remote.changePlaybackPositionCommand.addTarget { [weak self] event in
             guard let e = event as? MPChangePlaybackPositionCommandEvent else { return .commandFailed }
-            self?.pump(.seekTo(ms: Int64(e.positionTime * 1000.0)))
-            return .success
-        }
-        remote.changeRateCommand.addTarget { [weak self] event in
-            guard let e = event as? MPChangeRateCommandEvent else { return .commandFailed }
-            self?.pump(.speed(speed: e.playbackRate))
+            self?.pump(SharedEvents.shared.seekTo(ms: Int64(e.positionTime * 1000.0)))
             return .success
         }
         remote.skipForwardCommand.preferredIntervals = [NSNumber(value: 30)]
         remote.skipForwardCommand.addTarget { [weak self] _ in
-            self?.pump(.skipOutro())
+            self?.pump(SharedEvents.shared.skipOutro())
             return .success
         }
     }
 
-    func update(track: TBSTrack?, positionMs: Int64, durationMs: Int64, rate: Float) {
+    func update(track: Track?, positionMs: Int64, durationMs: Int64, rate: Float) {
         self.track = track
         self.positionMs = positionMs
         self.durationMs = durationMs
@@ -71,7 +68,7 @@ final class NowPlayingController {
         center.nowPlayingInfo = info
     }
 
-    private func pump(_ event: TBSPlaybackEvent) {
+    private func pump(_ event: PlaybackEvent) {
         pumpOnMain(event)
     }
 }

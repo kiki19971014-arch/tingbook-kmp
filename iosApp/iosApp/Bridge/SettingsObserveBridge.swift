@@ -1,7 +1,7 @@
 import SwiftUI
 import TingBookShared
 
-/// 将 P3 SettingsStore 的 Flow 经 DarwinPlatformRegistration.observeSettingsFlows
+/// 将 P3 SettingsStore 的 Flow 经 DarwinPlatformRegistration.shared.observeSettingsFlows
 /// 转成 SwiftUI ObservableObject；主线程回调，无 Swift Concurrency / Flow 直接桥接。
 final class SettingsObserveBridge: ObservableObject {
     struct Snapshot {
@@ -19,7 +19,7 @@ final class SettingsObserveBridge: ObservableObject {
     private var cancelHandle: SharedCancelHandle?
 
     init() {
-        cancelHandle = DarwinPlatformRegistration.observeSettingsFlows { [weak self] theme, palette, focus, introOn, introSec, outroOn, outroSec, prefetch in
+        let callback = SettingsSnapshotCallbackAdapter { [weak self] theme, palette, focus, introOn, introSec, outroOn, outroSec, prefetch in
             DispatchQueue.main.async {
                 self?.snapshot = Snapshot(
                     themeMode: theme,
@@ -33,6 +33,7 @@ final class SettingsObserveBridge: ObservableObject {
                 )
             }
         }
+        cancelHandle = DarwinPlatformRegistration.shared.observeSettingsFlows(callback)
     }
 
     deinit {

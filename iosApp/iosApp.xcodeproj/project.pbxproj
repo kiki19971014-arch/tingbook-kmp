@@ -23,6 +23,7 @@
 		B1000000000000000000000E /* FolderBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000E /* FolderBrowserView.swift */; };
 		B1000000000000000000000F /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000F /* PlayerView.swift */; };
 		B10000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* SettingsView.swift */; };
+		B10000000000000000000011 /* CallbackAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* CallbackAdapters.swift */; };
 		B20000000000000000000001 /* TingBookShared.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
 /* End PBXBuildFile section */
 
@@ -43,6 +44,7 @@
 		F1000000000000000000000E /* FolderBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderBrowserView.swift; sourceTree = "<group>"; };
 		F1000000000000000000000F /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		F10000000000000000000010 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		F10000000000000000000011 /* CallbackAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallbackAdapters.swift; sourceTree = "<group>"; };
 		F20000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F20000000000000000000002 /* TingBookShared.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TingBookShared.xcframework; path = ../shared/build/xcframeworks/TingBookShared.xcframework; sourceTree = "<group>"; };
 		P10000000000000000000001 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -107,6 +109,7 @@
 			children = (
 				F10000000000000000000007 /* SharedBridging.swift */,
 				F10000000000000000000008 /* SettingsObserveBridge.swift */,
+				F10000000000000000000011 /* CallbackAdapters.swift */,
 			);
 			path = Bridge;
 			sourceTree = "<group>";
@@ -256,6 +259,7 @@
 				B1000000000000000000000E /* FolderBrowserView.swift in Sources */,
 				B1000000000000000000000F /* PlayerView.swift in Sources */,
 				B10000000000000000000010 /* SettingsView.swift in Sources */,
+				B10000000000000000000011 /* CallbackAdapters.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

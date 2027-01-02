@@ -1,21 +1,54 @@
 import SwiftUI
+import TingBookShared
 import WebKit
 
 /// 夸克网盘登录页：WKWebView + CookieExtractor + Keychain + P3 镜像同步。
 /// iOS 14 兼容：无 .task / .refreshable / AsyncImage / NavigationStack / setCookiePolicy(.all)。
+/// WKWebView 与 CookieExtractor 由 class 控制器持有，避免 SwiftUI struct 无法赋值/weak self。
+final class QuarkLoginController: NSObject {
+    let webView = WKWebView(frame: .zero)
+    var onCookies: ((String) -> Void)?
+    private var extractor: CookieExtractor?
+
+    /// 控制器自持有的弱引用回调，避免 webView → delegate → closure → controller 循环
+    lazy var finishHandler: () -> Void = { [weak self] in
+        self?.scheduleExtraction()
+    }
+
+    func attach() {
+        guard extractor == nil else { return }
+        let extractor = CookieExtractor(webView: webView) { [weak self] header in
+            DispatchQueue.main.async {
+                self?.onCookies?(header)
+            }
+        }
+        self.extractor = extractor
+        if let url = URL(string: "https://pan.quark.cn/") {
+            webView.load(URLRequest(url: url))
+        }
+    }
+
+    func scheduleExtraction() {
+        extractor?.scheduleExtraction()
+    }
+
+    func extractNow() {
+        extractor?.extractNow()
+    }
+}
+
 struct QuarkLoginView: View {
     @Environment(\.presentationMode) private var presentation
+    @StateObject private var controller = QuarkLoginController()
     @State private var cookieText = ""
     @State private var status = "请在 WebView 中登录夸克网盘"
-    private let webView = WKWebView(frame: .zero)
-    private var extractor: CookieExtractor?
 
     var body: some View {
         VStack(spacing: 8) {
             HStack {
                 Button("返回") { presentation.wrappedValue.dismiss() }
                 Spacer()
-                Button("读取 Cookie") { readManually() }
+                Button("读取 Cookie") { controller.extractNow() }
             }
             .padding(.horizontal)
 
@@ -25,9 +58,7 @@ struct QuarkLoginView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.horizontal)
 
-            QuarkWebViewContainer(webView: webView, onFinish: { [weak self] in
-                self?.extractor?.scheduleExtraction()
-            })
+            QuarkWebViewContainer(webView: controller.webView, onFinish: controller.finishHandler)
 
             ScrollView {
                 Text(cookieText.isEmpty ? "尚未提取到 Cookie" : cookieText)
@@ -48,30 +79,22 @@ struct QuarkLoginView: View {
     }
 
     private func attachExtractor() {
-        guard extractor == nil else { return }
-        let extractor = CookieExtractor(webView: webView) { header in
-            DispatchQueue.main.async {
-                self.cookieText = header
-                if CookieExtractor.hasAuthCookie(header, source: "QUARK") {
-                    self.status = "已检测到 __puus，可保存"
-                }
+        let cookieBinding = $cookieText
+        let statusBinding = $status
+        controller.onCookies = { header in
+            cookieBinding.wrappedValue = header
+            if CookieExtractor.hasAuthCookie(header, source: "QUARK") {
+                statusBinding.wrappedValue = "已检测到 __puus，可保存"
             }
         }
-        self.extractor = extractor
-        if let url = URL(string: "https://pan.quark.cn/") {
-            webView.load(URLRequest(url: url))
-        }
-    }
-
-    private func readManually() {
-        extractor?.extractNow()
+        controller.attach()
     }
 
     private func saveCookie(_ cookie: String) {
         guard !cookie.isEmpty else { return }
         KeychainStore.shared.set(cookie, for: "quark_cookie")
-        DarwinPlatformRegistration.putSettingsString(key: "quark_cookie", value: cookie, commit: true)
-        DarwinPlatformRegistration.updateQuarkCookieMirror(cookie: cookie)
+        DarwinPlatformRegistration.shared.putSettingsString(key: "quark_cookie", value: cookie, commit: true)
+        DarwinPlatformRegistration.shared.updateQuarkCookieMirror(cookie: cookie)
         status = "已保存到 Keychain 与 P3 镜像"
         presentation.wrappedValue.dismiss()
     }

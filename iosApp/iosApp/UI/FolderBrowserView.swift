@@ -64,14 +64,20 @@ struct FolderBrowserView: View {
     }
 
     private func load() {
-        let creds = DarwinPlatformRegistration.currentCredentials()
+        let creds = DarwinPlatformRegistration.shared.currentCredentials()
         let cookie = source == "BAIDU" ? creds.baiduCookie : creds.quarkCookie
-        SharedRemote.listDirectory(sourceName: source, directory: directory, cookie: cookie) { result, error in
+        let callback = DarwinFileListCallbackAdapter { result, error in
             DispatchQueue.main.async {
                 self.items = result
                 self.errorMessage = error
             }
         }
+        SharedRemote.shared.listDirectory(
+            sourceName: source,
+            directory: directory,
+            cookie: cookie,
+            callback: callback
+        )
     }
 
     private func tap(_ item: SharedFileItem) {
@@ -86,13 +92,13 @@ struct FolderBrowserView: View {
             errorMessage = "不支持的音频格式：\(ext)"
             return
         }
-        let sourceType: TBSSourceType
+        let sourceType: SourceType
         switch source {
         case "QUARK": sourceType = .quark
         case "BAIDU": sourceType = .baidu
         default: sourceType = .webdav
         }
-        let track = TBSTrack(
+        let track = Track(
             id: item.path,
             title: item.name,
             bookId: bookTitle,
@@ -106,7 +112,7 @@ struct FolderBrowserView: View {
             playCookie: "",
             ext: ext
         )
-        pumpOnMain(SharedEvents.playBook(tracks: [track], startIndex: 0, startFromProgress: false, manualPick: true))
+        pumpOnMain(SharedEvents.shared.playBook(tracks: [track], startIndex: 0, startFromProgress: false, manualPick: true))
         showPlayer = true
     }
 }

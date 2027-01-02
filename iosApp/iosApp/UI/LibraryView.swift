@@ -3,13 +3,13 @@ import TingBookShared
 
 /// 书架页：P3 BookCache 快照 + P1 LibraryGroups 风格分组 + P3 ProgressStore 进度摘要。
 struct LibraryView: View {
-    @State private var books: [TBSBook] = []
-    @State private var positions: [String: Int64] = [:]
+    @State private var books: [Book] = []
+    @State private var positions: [String: KotlinLong] = [:]
     @State private var completed: Set<String> = []
     @State private var showQuarkLogin = false
     @State private var showBaiduLogin = false
     @State private var showFolderPicker = false
-    @State private var activeBook: TBSBook?
+    @State private var activeBook: Book?
 
     var body: some View {
         NavigationView {
@@ -30,7 +30,7 @@ struct LibraryView: View {
                                 Text("\(book.trackCount) 集 · \(sourceLabel(book.source))")
                                     .font(.caption)
                                     .foregroundColor(.secondary)
-                                if let pos = positions[book.id], pos > 0 {
+                                if let pos = positions[book.id]?.longValue, pos > 0 {
                                     Text("上次进度 \(pos / 1000) 秒")
                                         .font(.caption2)
                                         .foregroundColor(.secondary)
@@ -63,22 +63,22 @@ struct LibraryView: View {
     }
 
     private func reload() {
-        books = SharedBookStore.loadCachedBooks()
-        positions = SharedBookStore.loadTrackPositions()
-        completed = SharedBookStore.loadCompletedTrackIds()
+        books = SharedBookStore.shared.loadCachedBooks()
+        positions = SharedBookStore.shared.loadTrackPositions()
+        completed = SharedBookStore.shared.loadCompletedTrackIds()
     }
 
-    private func sourceLabel(_ source: TBSSourceType) -> String {
+    private func sourceLabel(_ source: SourceType) -> String {
         switch source {
         case .local: return "本地"
         case .webdav: return "WebDAV"
         case .quark: return "夸克"
         case .baidu: return "百度"
-        @unknown default: return "未知"
+        default: return "未知"
         }
     }
 
-    private func sourceName(_ source: TBSSourceType) -> String {
+    private func sourceName(_ source: SourceType) -> String {
         sourceTypeName(source)
     }
 }

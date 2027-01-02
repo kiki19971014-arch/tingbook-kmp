@@ -1,7 +1,9 @@
 import Foundation
 import TingBookShared
 
-/// Swift 侧统一别名：隔离 Kotlin/Native ObjC 导出符号（-Xobjc-class-name=TBS）。
+/// Swift 侧统一别名：隔离 Kotlin/Native 导出符号。
+/// 注意：-Xobjc-class-name=TBS 只影响 ObjC 类名，Swift 侧由 NS_SWIFT_NAME 去掉 TBS 前缀；
+/// 带 @ObjCName 显式命名的门面（Darwin* / SettingsSnapshotCallback / CancelHandle 等）保持原名。
 typealias SharedRegistration = DarwinPlatformRegistration
 typealias SharedEvents = DarwinPlaybackEvents
 typealias SharedCommands = DarwinCommandReaders
@@ -12,9 +14,9 @@ typealias SharedCancelHandle = CancelHandle
 typealias SharedFileItem = DarwinFileItem
 
 /// 全局安全主线程泵：所有 PlaybackCoordinator.onEvent 均在主线程调用。
-func pumpOnMain(_ event: TBSPlaybackEvent) {
+func pumpOnMain(_ event: PlaybackEvent) {
     let pump = {
-        _ = DarwinBootstrap.shared.coordinator?.onEvent(event)
+        _ = DarwinBootstrap.shared.coordinator?.onEvent(event: event)
     }
     if Thread.isMainThread {
         pump()
@@ -24,28 +26,28 @@ func pumpOnMain(_ event: TBSPlaybackEvent) {
 }
 
 /// Kotlin enum SourceType → 大写名称（与 SourceType.valueOf 对齐）
-func sourceTypeName(_ source: TBSSourceType) -> String {
+func sourceTypeName(_ source: SourceType) -> String {
     switch source {
     case .local: return "LOCAL"
     case .webdav: return "WEBDAV"
     case .quark: return "QUARK"
     case .baidu: return "BAIDU"
-    @unknown default: return "LOCAL"
+    default: return "LOCAL"
     }
 }
 
 /// Kotlin 媒体选项唯一来源 VlcOptions 的 Swift 门面封装；严禁在 Swift 拼接 ":http-*"。
-func vlcNetworkOptions(track: TBSTrack) -> [String] {
+func vlcNetworkOptions(track: Track) -> [String] {
     let sourceName = sourceTypeName(track.source)
     let ua = track.playUa.isEmpty
-        ? DarwinPlatformRegistration.remoteProfileUa(sourceName: sourceName)
+        ? DarwinPlatformRegistration.shared.remoteProfileUa(sourceName: sourceName)
         : track.playUa
-    let headers = DarwinPlatformRegistration.remoteProfileHeaders(sourceName: sourceName, cookieOverride: nil)
+    let headers = DarwinPlatformRegistration.shared.remoteProfileHeaders(sourceName: sourceName, cookieOverride: nil)
     let referer = headers["Referer"] ?? ""
     let cookie = track.playCookie.isEmpty ? (headers["Cookie"] ?? "") : track.playCookie
-    return DarwinPlatformRegistration.mediaOptionsForNetwork(ua: ua, referer: referer, cookie: cookie)
+    return DarwinPlatformRegistration.shared.mediaOptionsForNetwork(ua: ua, referer: referer, cookie: cookie)
 }
 
 func vlcLocalOptions() -> [String] {
-    DarwinPlatformRegistration.mediaOptionsForLocal()
+    DarwinPlatformRegistration.shared.mediaOptionsForLocal()
 }

@@ -21,18 +21,18 @@ struct PlayerView: View {
             }
 
             HStack(spacing: 20) {
-                Button("上一集") { pumpOnMain(SharedEvents.previous()) }
+                Button("上一集") { pumpOnMain(SharedEvents.shared.previous()) }
                 Button(isPlaying ? "暂停" : "播放") {
-                    pumpOnMain(SharedEvents.togglePlay())
+                    pumpOnMain(SharedEvents.shared.togglePlay())
                     isPlaying.toggle()
                 }
-                Button("下一集") { pumpOnMain(SharedEvents.next()) }
+                Button("下一集") { pumpOnMain(SharedEvents.shared.next()) }
             }
 
             HStack(spacing: 12) {
-                Button("跳片头") { pumpOnMain(SharedEvents.skipIntro()) }
-                Button("跳片尾") { pumpOnMain(SharedEvents.skipOutro()) }
-                Button("重播本集") { pumpOnMain(SharedEvents.replayCurrent()) }
+                Button("跳片头") { pumpOnMain(SharedEvents.shared.skipIntro()) }
+                Button("跳片尾") { pumpOnMain(SharedEvents.shared.skipOutro()) }
+                Button("重播本集") { pumpOnMain(SharedEvents.shared.replayCurrent()) }
             }
 
             HStack {
@@ -40,7 +40,7 @@ struct PlayerView: View {
                 ForEach([0.75, 1.0, 1.25, 1.5, 2.0], id: \.self) { value in
                     Button(String(format: "%.2g", value)) {
                         speed = value
-                        pumpOnMain(SharedEvents.speed(speed: speed))
+                        pumpOnMain(SharedEvents.shared.speed(speed: speed))
                     }
                 }
             }
@@ -49,26 +49,26 @@ struct PlayerView: View {
                 Text(sleepNote).font(.caption)
                 HStack(spacing: 12) {
                     Button("本集睡") {
-                        pumpOnMain(SharedEvents.sleepCurrentEpisode())
+                        pumpOnMain(SharedEvents.shared.sleepCurrentEpisode())
                         sleepNote = "睡眠：播完本集"
                     }
                     Button("15 分钟") {
                         let now = Int64(Date().timeIntervalSince1970 * 1000.0)
-                        pumpOnMain(SharedEvents.sleepMinutes(minutes: 15, nowMs: now))
+                        pumpOnMain(SharedEvents.shared.sleepMinutes(minutes: 15, nowMs: now))
                         sleepNote = "睡眠：15 分钟"
                     }
                     Button("3 集") {
-                        pumpOnMain(SharedEvents.sleepEpisodes(n: 3))
+                        pumpOnMain(SharedEvents.shared.sleepEpisodes(n: 3))
                         sleepNote = "睡眠：3 集"
                     }
                     Button("取消") {
-                        pumpOnMain(SharedEvents.cancelSleep())
+                        pumpOnMain(SharedEvents.shared.cancelSleep())
                         sleepNote = "睡眠：关闭"
                     }
                 }
             }
 
-            Button("换链重试") { pumpOnMain(SharedEvents.retryResolve()) }
+            Button("换链重试") { pumpOnMain(SharedEvents.shared.retryResolve()) }
             Spacer()
         }
         .padding()

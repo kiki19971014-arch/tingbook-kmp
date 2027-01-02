@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import TingBookShared
 
 /// 后台播放与音频独占（iOS 14+）：
 /// - audioFocusEnabled=true → .playback 独占；false → .mixWithOthers
@@ -14,13 +15,13 @@ final class AudioSessionManager {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(handleInterruption(_:)),
-            name: Notification.Name.AVAudioSessionInterruption,
+            name: AVAudioSession.interruptionNotification,
             object: session
         )
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(handleRouteChange(_:)),
-            name: Notification.Name.AVAudioSessionRouteChange,
+            name: AVAudioSession.routeChangeNotification,
             object: session
         )
     }
@@ -44,7 +45,7 @@ final class AudioSessionManager {
             try session.setCategory(.playback, mode: .default, options: options)
             try session.setActive(true, options: [])
         } catch {
-            DarwinPlatformRegistration.logDiagnostics(
+            DarwinPlatformRegistration.shared.logDiagnostics(
                 tag: "AudioSession",
                 message: "setCategory/activate failed: \(error.localizedDescription)"
             )
@@ -71,7 +72,7 @@ final class AudioSessionManager {
         guard let raw = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
               let reason = AVAudioSession.RouteChangeReason(rawValue: raw) else { return }
         if reason == .oldDeviceUnavailable {
-            pumpOnMain(SharedEvents.pauseActive())
+            pumpOnMain(SharedEvents.shared.pauseActive())
         }
     }
 }
