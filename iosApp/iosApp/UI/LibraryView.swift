@@ -23,27 +23,25 @@ struct LibraryView: View {
     }
 
     var body: some View {
-        NavigationView {
-            VStack(spacing: 0) {
-                if flatGroupId == nil {
-                    sourceTabBar
-                    if searching {
-                        searchBar
-                    }
-                }
-                if items.isEmpty {
-                    emptyHint
-                } else {
-                    contentGrid
+        VStack(spacing: 0) {
+            if flatGroupId == nil {
+                sourceTabBar
+                if searching {
+                    searchBar
                 }
             }
-            .navigationBarTitle(flatGroupId == nil ? "书架" : "子书架", displayMode: .large)
-            .navigationBarItems(leading: navLeading, trailing: navTrailing)
-            .onAppear(perform: load)
-            .onChange(of: root.refreshTick) { _ in load() }
-            .onChange(of: query) { _ in load() }
-            .onChange(of: source) { _ in load() }
+            if items.isEmpty {
+                emptyHint
+            } else {
+                contentGrid
+            }
         }
+        .navigationBarTitle(flatGroupId == nil ? "书架" : "子书架", displayMode: .large)
+        .navigationBarItems(leading: navLeading, trailing: navTrailing)
+        .onAppear(perform: load)
+        .onChange(of: root.refreshTick) { _ in load() }
+        .onChange(of: query) { _ in load() }
+        .onChange(of: source) { _ in load() }
     }
 
     private var sourceTabBar: some View {

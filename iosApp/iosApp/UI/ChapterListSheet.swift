@@ -37,17 +37,24 @@ struct ChapterListSheet: View {
 
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
-                    Text("选集（\(playlist.count) 集）").font(.headline)
-                    Spacer()
-                    Button("定位当前") {
-                        if let id = currentId {
-                            withAnimation { chapterProxy?.scrollTo(id, anchor: .top) }
+                    Text("选集 · \(playlist.count) 集")
+                        .font(.headline)
+                        .lineLimit(1)
+                    Spacer(minLength: 8)
+                    HStack(spacing: 16) {
+                        Button("定位当前") {
+                            if let id = currentId {
+                                withAnimation { chapterProxy?.scrollTo(id, anchor: .top) }
+                            }
                         }
+                        .font(.subheadline)
+                        .padding(.horizontal, 4)
+                        Button("关闭") { onDismiss() }
+                            .font(.subheadline)
                     }
-                    .font(.caption)
-                    Button("关闭") { onDismiss() }
                 }
-                .padding(.horizontal)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 12)
 
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass").foregroundColor(.secondary)

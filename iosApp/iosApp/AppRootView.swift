@@ -31,7 +31,7 @@ struct AppRootView: View {
                     .background(theme.background.ignoresSafeArea())
                     .zIndex(Double(index + 1))
                     .transition(.move(edge: .trailing))
-                    .gesture(
+                    .simultaneousGesture(
                         DragGesture(minimumDistance: 20).onEnded { value in
                             if value.startLocation.x < 40 &&
                                 value.translation.width > 80 &&
@@ -75,11 +75,11 @@ struct AppRootView: View {
     private func overlay(for route: AppRoute) -> some View {
         switch route {
         case .folder(let groupId):
-            LibraryView(flatGroupId: groupId)
+            NavigationView { LibraryView(flatGroupId: groupId) }
         case .sourceImport:
             SourceImportView()
         case .bookDetail(let bookId):
-            BookDetailView(bookId: bookId)
+            NavigationView { BookDetailView(bookId: bookId) }
         case .player:
             FullPlayerView()
         default:
