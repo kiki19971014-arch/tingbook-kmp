@@ -51,3 +51,8 @@ func vlcNetworkOptions(track: Track) -> [String] {
 func vlcLocalOptions() -> [String] {
     DarwinPlatformRegistration.shared.mediaOptionsForLocal()
 }
+
+/// 登录 WKWebView 统一桌面 UA，单一事实来源为 Kotlin RemoteProfile.WEB_UA。
+/// RemoteProfile.ua 映射：QUARK -> QUARK_CLIENT_UA、BAIDU -> PAN_UA、其余 -> WEB_UA，
+/// 因此以 "LOCAL" 命中 else 分支取得 WEB_UA，避免在 Swift 侧重复硬编码 Chrome UA。
+let loginWebViewUA = DarwinPlatformRegistration.shared.remoteProfileUa(sourceName: "LOCAL")
