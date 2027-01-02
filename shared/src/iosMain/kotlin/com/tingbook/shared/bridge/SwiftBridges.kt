@@ -1,3 +1,5 @@
+@file:OptIn(kotlin.experimental.ExperimentalObjCName::class)
+
 package com.tingbook.shared.bridge
 
 import com.tingbook.shared.model.ListenProgress
@@ -200,8 +202,8 @@ object DarwinPlatformRegistration {
             PlaybackCredentials.Cred(
                 quarkCookie = quarkCookie,
                 baiduCookie = baiduCookie,
-                webDavUser = settingsString(SettingsKeys.USERNAME),
-                webDavPass = settingsString(SettingsKeys.PASSWORD)
+                webDavUser = settingsString(SettingsKeys.USERNAME, ""),
+                webDavPass = settingsString(SettingsKeys.PASSWORD, "")
             )
         )
     }
@@ -379,7 +381,8 @@ object DarwinBookStoreFacade {
 
     fun loadProgressMap(): Map<String, ListenProgress> = ProgressStore.loadAll()
 
-    fun clearProgress(bookId: String) = ProgressStore.clear(bookId)
+    fun clearProgress(bookId: String) =
+        ProgressStore.clear(PlatformBridge.keyValueStore(ProgressStore.STORE_NAME), bookId)
 
     fun saveSpeed(bookId: String, speed: Float) {
         val store = PlatformBridge.keyValueStore(BookSpeedStore.STORE_NAME)

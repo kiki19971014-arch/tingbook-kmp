@@ -1,24 +1,24 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.tingbook.shared.net
 
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.HttpClientEngineFactory
 import io.ktor.client.engine.darwin.Darwin
-import io.ktor.client.engine.darwin.DarwinClientConfig
-import platform.Foundation.NSURLRequestCachePolicy
-import platform.Foundation.NSURLSessionConfiguration
+import io.ktor.client.engine.darwin.DarwinClientEngineConfig
+import platform.Foundation.NSNumber
 
 /**
- * iOS Darwin 引擎工厂。
+ * iOS Darwin 引擎工厂（Ktor 3.2.3）。
  *
- * 红线（P5 §3.1 / §9.1，不可放宽）：
- * - httpCookieStorage = null 且 httpShouldSetCookies = false：禁止 NSHTTPCookieStorage 自动注入 Cookie；
- * - urlCache = null + NSURLRequestReloadIgnoringLocalCacheData：禁用系统缓存；
+ * 红线不可放宽：
+ * - 禁 NSHTTPCookieStorage 自动注入（Ktor createSession 已 setHTTPCookieStorage(null)，此处 KVC 再强制清空）；
+ * - 禁 HTTPShouldSetCookies、禁系统 URLCache、requestCachePolicy=0（ReloadIgnoringLocalCacheData）；
  * - 读/写超时取 max(read, write)/1000.0；
  * - expectSuccess=false、followRedirects=true、禁 HttpCookies 插件由 commonMain HttpClientFactory.create() 保证；
  * - Darwin 逗号合并的 Set-Cookie 串统一交 commonMain SetCookieParser.normalize() 再吸收。
  *
- * 注（P5 §9 Q3）：Ktor 3.2.3 DarwinClientConfig 自定义 sessionConfig 的 API 名须在首次 macOS CI
- * 按 3.2.3 头文件核对；本实现使用 3.2.3 的 sessionConfig 入口。
+ * 使用 KVC 键名（ObjC 属性名）规避 Kotlin/Native 对 HTTP/URL 缩写属性的映射差异。
  */
 actual fun platformHttpEngine(
     connectTimeoutMillis: Long,
@@ -27,24 +27,20 @@ actual fun platformHttpEngine(
     followRedirects: Boolean
 ): HttpClientEngineFactory<*> {
     val timeoutSeconds = maxOf(readTimeoutMillis, writeTimeoutMillis) / 1000.0
+    @Suppress("UNUSED_VARIABLE")
     val redirect = followRedirects
-    return object : HttpClientEngineFactory<DarwinClientConfig> {
-        override fun create(block: DarwinClientConfig.() -> Unit): HttpClientEngine =
+    return object : HttpClientEngineFactory<DarwinClientEngineConfig> {
+        override fun create(block: DarwinClientEngineConfig.() -> Unit): HttpClientEngine =
             Darwin.create {
                 block()
-                val configuration = NSURLSessionConfiguration.defaultSessionConfiguration().apply {
-                    httpCookieStorage = null
-                    httpShouldSetCookies = false
-                    urlCache = null
-                    requestCachePolicy = NSURLRequestCachePolicy.NSURLRequestReloadIgnoringLocalCacheData
-                    timeoutIntervalForRequest = timeoutSeconds
-                    timeoutIntervalForResource = timeoutSeconds
-                    // Ktor 的 followRedirects 在 HttpClient 层处理；NSURLSession 不再重复跟随
-                    httpShouldUsePipelining = false
+                configureSession {
+                    setValue(null, forKey = "HTTPCookieStorage")
+                    setValue(NSNumber.numberWithBool(false), forKey = "HTTPShouldSetCookies")
+                    setValue(null, forKey = "URLCache")
+                    setValue(NSNumber.numberWithInt(0), forKey = "requestCachePolicy")
+                    setValue(NSNumber.numberWithDouble(timeoutSeconds), forKey = "timeoutIntervalForRequest")
+                    setValue(NSNumber.numberWithDouble(timeoutSeconds), forKey = "timeoutIntervalForResource")
                 }
-                sessionConfig = configuration
-                @Suppress("UNUSED_VARIABLE")
-                val ignoredRedirect = redirect
             }
     }
 }

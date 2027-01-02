@@ -5,8 +5,18 @@ object BasicAuth {
 
     private val ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 
+    /** 与 Java Charsets.ISO_8859_1 逐字节等价：code <= 0xFF 取低字节，否则替 '?'(0x3F) */
+    private fun iso88591(text: String): ByteArray {
+        val out = ByteArray(text.length)
+        for (i in text.indices) {
+            val code = text[i].code
+            out[i] = (if (code <= 0xFF) code else 0x3F).toByte()
+        }
+        return out
+    }
+
     fun encode(username: String, password: String): String {
-        val bytes = "$username:$password".toByteArray(Charsets.ISO_8859_1)
+        val bytes = iso88591("$username:$password")
         val sb = StringBuilder((bytes.size + 2) / 3 * 4)
         var i = 0
         while (i + 2 < bytes.size) {

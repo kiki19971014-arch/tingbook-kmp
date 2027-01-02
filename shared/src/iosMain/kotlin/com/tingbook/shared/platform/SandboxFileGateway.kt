@@ -1,12 +1,23 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class, kotlinx.cinterop.UnsafeNumber::class)
+
 package com.tingbook.shared.platform
 
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.usePinned
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
 import platform.Foundation.NSString
+import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.stringWithContentsOfFile
+import platform.posix.O_CREAT
+import platform.posix.O_TRUNC
+import platform.posix.O_WRONLY
+import platform.posix.close
+import platform.posix.open
+import platform.posix.write
 
 /**
  * iOS 沙盒 Application Support/tingbook/ 下的相对文件名访问。
@@ -21,7 +32,8 @@ class SandboxFileGateway : FileGateway {
             true
         )
         val base = (paths.firstOrNull() as? NSString)?.toString()
-            ?: NSFileManager.defaultManager.temporaryDirectory.path
+            ?: NSTemporaryDirectory()
+            ?: "/tmp"
         "$base/tingbook"
     }
 
@@ -53,9 +65,24 @@ class SandboxFileGateway : FileGateway {
     override fun writeText(fileName: String, text: String): Boolean {
         val path = resolve(fileName) ?: return false
         if (!ensureDirectory()) return false
-        return runCatching {
-            (text as NSString).writeToFile(path, true, NSUTF8StringEncoding, null)
-        }.getOrDefault(false)
+        val bytes = text.encodeToByteArray()
+        val fd = open(path, O_WRONLY or O_CREAT or O_TRUNC, 0x1A4u)
+        if (fd < 0) return false
+        return try {
+            var offset = 0
+            while (offset < bytes.size) {
+                val written = bytes.usePinned { pinned ->
+                    write(fd, pinned.addressOf(offset), (bytes.size - offset).convert())
+                }
+                if (written <= 0) return false
+                offset += written.toInt()
+            }
+            true
+        } catch (_: Throwable) {
+            false
+        } finally {
+            close(fd)
+        }
     }
 
     override fun delete(fileName: String): Boolean {

@@ -171,7 +171,8 @@ class WebDavSource(private val config: WebDavConfig) : RemoteSource {
         if (xml.isBlank() || xml.contains("<!DOCTYPE", ignoreCase = true)) return emptyList()
         val result = mutableListOf<Entry>()
         try {
-            val reader = XmlStreaming.GenericFactory().newReader(xml)
+            val source: CharSequence = xml
+            val reader = XmlStreaming.newReader(source)
             try {
                 var responseDepth: Int? = null
                 var href = ""

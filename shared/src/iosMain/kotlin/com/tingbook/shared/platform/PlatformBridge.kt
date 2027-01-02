@@ -2,6 +2,7 @@ package com.tingbook.shared.platform
 
 import com.tingbook.shared.model.RemoteCredentials
 import com.tingbook.shared.remote.RemoteCredentialsProvider
+import kotlinx.atomicfu.locks.synchronized
 
 private val bridgeLock = Any()
 

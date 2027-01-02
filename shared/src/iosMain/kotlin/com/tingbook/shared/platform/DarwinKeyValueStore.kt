@@ -1,3 +1,5 @@
+@file:OptIn(kotlinx.cinterop.ExperimentalForeignApi::class)
+
 package com.tingbook.shared.platform
 
 import kotlinx.coroutines.channels.awaitClose
@@ -5,7 +7,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSNumber
-import platform.Foundation.NSObjectProtocol
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSUserDefaultsDidChangeNotification
 import platform.Foundation.NSString
@@ -64,15 +65,16 @@ class DarwinKeyValueStore(override val name: String) : KeyValueStore {
     override fun contains(key: String): Boolean = defaults.objectForKey(key(key)) != null
 
     override fun allKeys(): Set<String> =
-        defaults.dictionaryRepresentation().allKeys.mapNotNull { (it as? NSString)?.toString() }
-            .filter { it.startsWith(prefix) }
+        defaults.dictionaryRepresentation().keys.mapNotNull { key ->
+            (key as? NSString)?.toString() ?: (key as? String)
+        }.filter { it.startsWith(prefix) }
             .map { it.removePrefix(prefix) }
             .toSet()
 
     override fun observe(): Flow<Unit> = callbackFlow {
         trySend(Unit)
         val center = NSNotificationCenter.defaultCenter
-        val observer: NSObjectProtocol = center.addObserverForName(
+        val observer = center.addObserverForName(
             NSUserDefaultsDidChangeNotification,
             null,
             null
