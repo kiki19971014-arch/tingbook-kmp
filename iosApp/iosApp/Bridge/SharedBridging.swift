@@ -66,7 +66,7 @@ let loginWebViewUA = DarwinPlatformRegistration.shared.remoteProfileUa(sourceNam
 
 /// 书架网格条目统一标识（Folder 与 BookItem 共用同一 SwiftUI ForEach）
 extension DarwinLibraryItem: Identifiable {
-    var id: String {
+    public var id: String {
         isFolder ? "folder:\(groupId)" : "book:\(bookId)"
     }
 }
