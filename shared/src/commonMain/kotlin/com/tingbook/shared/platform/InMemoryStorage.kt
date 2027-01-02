@@ -1,11 +1,12 @@
 package com.tingbook.shared.platform
 
+import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
 /** commonMain 默认内存实现，供 jvmMain 与 commonTest 使用（线程安全；atomicfu locks 兼容 JVM/Native） */
 class InMemoryKeyValueStore(override val name: String) : KeyValueStore {
 
-    private val lock = Any()
+    private val lock = SynchronizedObject()
     private val values = LinkedHashMap<String, Any>()
 
     override fun getString(key: String, default: String): String = synchronized(lock) {
@@ -51,7 +52,7 @@ class InMemoryKeyValueStore(override val name: String) : KeyValueStore {
 
 class InMemoryFileGateway : FileGateway {
 
-    private val lock = Any()
+    private val lock = SynchronizedObject()
     private val files = LinkedHashMap<String, String>()
 
     override fun exists(fileName: String): Boolean = synchronized(lock) { files.containsKey(fileName) }

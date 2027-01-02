@@ -5,6 +5,7 @@ package com.tingbook.shared.platform
 import kotlinx.cinterop.ByteVar
 import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.convert
+import kotlinx.cinterop.get
 import kotlinx.cinterop.memScoped
 import platform.posix.O_RDONLY
 import platform.posix.close

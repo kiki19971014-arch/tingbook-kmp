@@ -2,6 +2,7 @@
 
 package com.tingbook.shared.platform
 
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.usePinned
 import platform.Foundation.NSApplicationSupportDirectory

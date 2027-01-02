@@ -2,6 +2,7 @@ package com.tingbook.shared.playback.decision
 
 import com.tingbook.shared.model.SourceType
 import com.tingbook.shared.remote.ResolveResult
+import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -18,9 +19,10 @@ class PlaybackCoordinator(
 ) {
     val engine: PlaybackDecisionEngine = PlaybackDecisionEngine()
     val state: PlaybackState get() = engine.state
+    private val lock = SynchronizedObject()
 
     fun onEvent(event: PlaybackEvent): List<PlaybackCommand> {
-        val commands = synchronized(this) {
+        val commands = synchronized(lock) {
             val extra = when (event) {
                 is PlaybackEvent.PlayBook -> syncConfig(event.tracks.firstOrNull()?.bookId.orEmpty())
                 is PlaybackEvent.RestartBook -> syncConfig(event.tracks.firstOrNull()?.bookId.orEmpty())
@@ -68,7 +70,7 @@ class PlaybackCoordinator(
             PlaybackCommand.Play -> sink.play()
             is PlaybackCommand.SetSpeed -> {
                 sink.setSpeed(command.speed)
-                val bookId = synchronized(this) { state.currentBookId }
+                val bookId = synchronized(lock) { state.currentBookId }
                 if (bookId.isNotBlank()) services.persistBookSpeed(bookId, command.speed)
                 else services.persistGlobalSpeed(command.speed)
             }
@@ -96,19 +98,19 @@ class PlaybackCoordinator(
         playGen: Int,
         trackGen: Int,
         snapshot: List<com.tingbook.shared.model.Track>
-    ): Boolean = synchronized(this) {
+    ): Boolean = synchronized(lock) {
         state.playGeneration == playGen &&
             state.trackGeneration == trackGen &&
             state.playlist.map { it.id } == snapshot.map { it.id }
     }
 
-    private fun samePlayGeneration(playGen: Int): Boolean = synchronized(this) {
+    private fun samePlayGeneration(playGen: Int): Boolean = synchronized(lock) {
         state.playGeneration == playGen
     }
 
     private fun resolveWindow(command: PlaybackCommand.RequestResolveWindow) {
         onEvent(PlaybackEvent.ResolveWindowStarted(command.center, command.playGeneration, command.trackGeneration))
-        val snapshot = synchronized(this) {
+        val snapshot = synchronized(lock) {
             if (state.playGeneration != command.playGeneration ||
                 state.trackGeneration != command.trackGeneration
             ) null else state.playlist.toList()
@@ -176,7 +178,7 @@ class PlaybackCoordinator(
 
     private fun resolveAndJump(command: PlaybackCommand.RequestResolveAndJump) {
         onEvent(PlaybackEvent.ResolveWindowStarted(command.index, command.playGeneration, command.trackGeneration))
-        val snapshot = synchronized(this) {
+        val snapshot = synchronized(lock) {
             if (state.playGeneration != command.playGeneration ||
                 state.trackGeneration != command.trackGeneration
             ) null else state.playlist.toList()
