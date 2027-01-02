@@ -33,9 +33,9 @@ struct AppRootView: View {
                     .transition(.move(edge: .trailing))
                     .simultaneousGesture(
                         DragGesture(minimumDistance: 20).onEnded { value in
-                            if value.startLocation.x < 40 &&
-                                value.translation.width > 80 &&
-                                abs(value.translation.height) < 60 {
+                            // 全局任意位置右滑返回：横向主导，避免与列表纵向滚动冲突；一次只回退一页
+                            if value.translation.width > 100 &&
+                                value.translation.width > abs(value.translation.height) * 1.5 {
                                 root.pop()
                             }
                         }
