@@ -5,6 +5,7 @@ import TingBookShared
 struct MiniPlayerView: View {
     @EnvironmentObject private var root: RootCoordinator
     @EnvironmentObject private var playback: PlaybackStateStore
+    @EnvironmentObject private var theme: ThemePalette
 
     var body: some View {
         HStack(spacing: 10) {
@@ -12,7 +13,7 @@ struct MiniPlayerView: View {
                 HStack(spacing: 8) {
                     Image(systemName: "headphones.circle.fill")
                         .font(.title2)
-                        .foregroundColor(.orange)
+                        .foregroundColor(theme.accent)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(playback.currentTrack?.title ?? "正在播放")
                             .font(.subheadline)
@@ -34,7 +35,7 @@ struct MiniPlayerView: View {
             Button(action: { pumpOnMain(SharedEvents.shared.togglePlay()) }) {
                 Image(systemName: playback.isPlaying ? "pause.circle.fill" : "play.circle.fill")
                     .font(.system(size: 26))
-                    .foregroundColor(.orange)
+                    .foregroundColor(theme.accent)
             }
             Button(action: { pumpOnMain(SharedEvents.shared.next()) }) {
                 Image(systemName: "forward.end.fill").font(.system(size: 18))
@@ -42,7 +43,7 @@ struct MiniPlayerView: View {
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color(UIColor.secondarySystemBackground))
+        .background(theme.surface)
         .overlay(Rectangle().fill(Color.gray.opacity(0.2)).frame(height: 0.5), alignment: .top)
     }
 }

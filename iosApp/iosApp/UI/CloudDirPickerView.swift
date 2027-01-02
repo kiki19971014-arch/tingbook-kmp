@@ -3,6 +3,7 @@ import TingBookShared
 
 /// P6 T02 网盘目录选择器同构实现：面包屑 + 返回上级 + 仅文件夹 + 「选这个文件夹」
 struct CloudDirPickerView: View {
+    @EnvironmentObject private var theme: ThemePalette
     let sourceName: String
     let cookie: String
     let onPick: (String, String) -> Void
@@ -40,7 +41,7 @@ struct CloudDirPickerView: View {
                                 load()
                             }
                             .font(.caption)
-                            .foregroundColor(index == trail.count - 1 ? .orange : .primary)
+                            .foregroundColor(index == trail.count - 1 ? theme.accent : .primary)
                             if index < trail.count - 1 {
                                 Image(systemName: "chevron.right").font(.caption2).foregroundColor(.secondary)
                             }
@@ -64,7 +65,7 @@ struct CloudDirPickerView: View {
                             load()
                         }) {
                             HStack {
-                                Image(systemName: "folder.fill").foregroundColor(.orange)
+                                Image(systemName: "folder.fill").foregroundColor(theme.accent)
                                 Text(item.name).lineLimit(1)
                                 Spacer()
                                 Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)

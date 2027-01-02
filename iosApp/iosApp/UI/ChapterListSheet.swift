@@ -4,6 +4,7 @@ import TingBookShared
 /// P6 T04 固定高度贴底章节弹窗：搜索 + 锚点定位当前集（上方留 3 集）+ 已听完/听到 mm:ss
 struct ChapterListSheet: View {
     @EnvironmentObject private var playback: PlaybackStateStore
+    @EnvironmentObject private var theme: ThemePalette
     let onDismiss: () -> Void
     @State private var query = ""
 
@@ -58,7 +59,7 @@ struct ChapterListSheet: View {
                 }
                 .padding(.horizontal)
                 .padding(.vertical, 8)
-                .background(Color(UIColor.secondarySystemBackground))
+                .background(theme.surface)
 
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -81,7 +82,7 @@ struct ChapterListSheet: View {
                 }
             }
             .frame(height: UIScreen.main.bounds.height * 0.62)
-            .background(Color(UIColor.systemBackground))
+            .background(theme.background)
             .cornerRadius(16, corners: [.topLeft, .topRight])
         }
         .edgesIgnoringSafeArea(.bottom)
@@ -105,11 +106,11 @@ struct ChapterListSheet: View {
         }) {
             HStack(spacing: 10) {
                 Image(systemName: isCurrent ? "play.circle.fill" : "music.note")
-                    .foregroundColor(isCurrent ? .orange : .secondary)
+                    .foregroundColor(isCurrent ? theme.accent : .secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("\(index + 1). \(track.title)")
                         .font(.subheadline)
-                        .foregroundColor(isCurrent ? .orange : .primary)
+                        .foregroundColor(isCurrent ? theme.accent : .primary)
                         .lineLimit(2)
                     Text(status)
                         .font(.caption2)
@@ -118,7 +119,7 @@ struct ChapterListSheet: View {
                 Spacer()
             }
             .padding(10)
-            .background(isCurrent ? Color.orange.opacity(0.1) : Color(UIColor.secondarySystemBackground))
+            .background(isCurrent ? theme.accent.opacity(0.1) : theme.surface)
             .cornerRadius(8)
         }
         .buttonStyle(PlainButtonStyle())

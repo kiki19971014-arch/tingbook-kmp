@@ -1,37 +1,10 @@
 import SwiftUI
 import TingBookShared
 
-/// P6 §6 13 套配色 accent 速查（与 Android Theme.kt 对齐，T05 将补齐完整 ThemePalette）
-func p6AccentColor(_ paletteId: String) -> Color {
-    switch paletteId {
-    case "applemusic": return Color(red: 0xFC / 255, green: 0x3C / 255, blue: 0x44 / 255)
-    case "ocean": return Color(red: 0x2E / 255, green: 0x7C / 255, blue: 0xF6 / 255)
-    case "forest": return Color(red: 0x2E / 255, green: 0x9E / 255, blue: 0x5B / 255)
-    case "violet": return Color(red: 0x8B / 255, green: 0x5C / 255, blue: 0xF6 / 255)
-    case "pink": return Color(red: 0xEC / 255, green: 0x48 / 255, blue: 0x99 / 255)
-    case "teal": return Color(red: 0x14 / 255, green: 0xB8 / 255, blue: 0xA6 / 255)
-    case "amber": return Color(red: 0xF5 / 255, green: 0x9E / 255, blue: 0x0B / 255)
-    case "indigo": return Color(red: 0x63 / 255, green: 0x66 / 255, blue: 0xF1 / 255)
-    case "rose": return Color(red: 0xE1 / 255, green: 0x1D / 255, blue: 0x48 / 255)
-    case "sky": return Color(red: 0x0E / 255, green: 0xA5 / 255, blue: 0xE9 / 255)
-    case "lime": return Color(red: 0x65 / 255, green: 0xA3 / 255, blue: 0x0D / 255)
-    case "grayscale": return Color(red: 0x8A / 255, green: 0x8A / 255, blue: 0x8A / 255)
-    default: return Color(red: 0xFF / 255, green: 0x66 / 255, blue: 0x00 / 255)
-    }
-}
-
-private let p6Palettes: [(id: String, name: String)] = [
-    ("classic", "经典橙"), ("applemusic", "Apple Music"), ("ocean", "深海蓝"),
-    ("forest", "森林绿"), ("violet", "葡萄紫"), ("pink", "樱花粉"),
-    ("teal", "青碧色"), ("amber", "琥珀金"), ("indigo", "靛蓝"),
-    ("rose", "玫红"), ("sky", "天青"), ("lime", "青柠"), ("grayscale", "黑白灰")
-]
-
-/// P6 T02 设置页：移除 WebDAV 表单，书源导入收进总入口，对齐 Android SettingsScreen。
+/// P6 T02/T05 设置页：移除 WebDAV 表单，书源导入收进总入口，对齐 Android SettingsScreen。
 struct SettingsView: View {
     @EnvironmentObject private var root: RootCoordinator
-    @State private var themeMode = "system"
-    @State private var colorPalette = "classic"
+    @EnvironmentObject private var theme: ThemePalette
     @State private var audioFocus = true
     @State private var introEnabled = true
     @State private var introSeconds = 45
@@ -53,7 +26,7 @@ struct SettingsView: View {
                     HStack(spacing: 12) {
                         Image(systemName: "externaldrive.badge.person.crop")
                             .font(.title2)
-                            .foregroundColor(p6AccentColor(colorPalette))
+                            .foregroundColor(theme.accent)
                         VStack(alignment: .leading, spacing: 3) {
                             Text("书源导入").font(.headline).foregroundColor(.primary)
                             Text(statusSummary).font(.caption).foregroundColor(.secondary)
@@ -68,19 +41,19 @@ struct SettingsView: View {
             Section(header: Text("外观与播放")) {
                 Button(action: { showThemePicker = true }) {
                     HStack {
-                        Image(systemName: "moon.circle.fill").foregroundColor(p6AccentColor(colorPalette))
+                        Image(systemName: "moon.circle.fill").foregroundColor(theme.accent)
                         Text("深色模式")
                         Spacer()
-                        Text(themeModeLabel(themeMode)).font(.caption).foregroundColor(.secondary)
+                        Text(themeModeLabel(theme.mode)).font(.caption).foregroundColor(.secondary)
                         Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
                     }
                 }
                 Button(action: { showPalettePicker = true }) {
                     HStack {
-                        Image(systemName: "paintpalette.fill").foregroundColor(p6AccentColor(colorPalette))
+                        Image(systemName: "paintpalette.fill").foregroundColor(theme.accent)
                         Text("主题配色")
                         Spacer()
-                        Text(paletteName(colorPalette)).font(.caption).foregroundColor(.secondary)
+                        Text(paletteName(theme.paletteId)).font(.caption).foregroundColor(.secondary)
                         Image(systemName: "chevron.right").font(.caption).foregroundColor(.secondary)
                     }
                 }
@@ -122,7 +95,7 @@ struct SettingsView: View {
             }
         }
         .navigationBarTitle("设置", displayMode: .large)
-        .accentColor(p6AccentColor(colorPalette))
+        .accentColor(theme.accent)
         .onAppear(perform: load)
         .onChange(of: root.refreshTick) { _ in statusSummary = SharedLibraryScanner.shared.sourceStatusSummary() }
         .actionSheet(isPresented: $showThemePicker) {
@@ -137,7 +110,7 @@ struct SettingsView: View {
             )
         }
         .actionSheet(isPresented: $showPalettePicker) {
-            let items: [ActionSheet.Button] = p6Palettes.map { entry in
+            let items: [ActionSheet.Button] = ThemePalette.paletteNames.map { entry in
                 ActionSheet.Button.default(Text(entry.name)) { setPalette(entry.id) }
             }
             return ActionSheet(
@@ -170,8 +143,6 @@ struct SettingsView: View {
 
     private func load() {
         let reg = DarwinPlatformRegistration.shared
-        themeMode = reg.settingsString(key: "theme_mode", default: "system")
-        colorPalette = reg.settingsString(key: "color_palette", default: "classic")
         audioFocus = reg.settingsBoolean(key: "audio_focus", default: true)
         introEnabled = reg.settingsBoolean(key: "intro_enabled", default: true)
         introSeconds = Int(reg.settingsInt(key: "intro_seconds", default: 45, commit: false))
@@ -182,13 +153,11 @@ struct SettingsView: View {
     }
 
     private func setTheme(_ mode: String) {
-        themeMode = mode
-        DarwinPlatformRegistration.shared.putSettingsString(key: "theme_mode", value: mode, commit: true)
+        theme.setMode(mode)
     }
 
     private func setPalette(_ id: String) {
-        colorPalette = id
-        DarwinPlatformRegistration.shared.putSettingsString(key: "color_palette", value: id, commit: true)
+        theme.setPalette(id)
     }
 
     private func saveSkip() {
@@ -221,6 +190,6 @@ struct SettingsView: View {
     }
 
     private func paletteName(_ id: String) -> String {
-        p6Palettes.first { $0.id == id }?.name ?? "经典橙"
+        ThemePalette.paletteNames.first { $0.id == id }?.name ?? "经典橙"
     }
 }

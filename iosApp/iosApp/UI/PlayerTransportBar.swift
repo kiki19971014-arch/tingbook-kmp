@@ -4,6 +4,7 @@ import TingBookShared
 /// P6 T04 五键控制 + 进度条：内部局部订阅 playback.tick，避免整页随 400ms tick 重组。
 struct PlayerTransportBar: View {
     @EnvironmentObject private var playback: PlaybackStateStore
+    @EnvironmentObject private var theme: ThemePalette
 
     var body: some View {
         VStack(spacing: 12) {
@@ -25,7 +26,7 @@ struct PlayerTransportBar: View {
                         .font(.system(size: 28))
                         .foregroundColor(.white)
                         .frame(width: 60, height: 60)
-                        .background(Color.orange)
+                        .background(theme.accent)
                         .clipShape(Circle())
                 }
                 Button(action: { pumpOnMain(SharedEvents.shared.next()) }) {

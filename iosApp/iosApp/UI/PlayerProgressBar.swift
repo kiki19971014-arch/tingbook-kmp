@@ -5,6 +5,7 @@ import TingBookShared
 /// 仅本视图订阅 playback.positionMs，避免 400ms tick 触发整页重组。
 struct PlayerProgressBar: View {
     @EnvironmentObject private var playback: PlaybackStateStore
+    @EnvironmentObject private var theme: ThemePalette
     @State private var dragFraction: CGFloat?
     @State private var committedMs: Int64?
 
@@ -20,11 +21,11 @@ struct PlayerProgressBar: View {
                         .fill(Color.primary.opacity(0.12))
                         .frame(height: dragFraction == nil ? 3 : 5)
                     Rectangle()
-                        .fill(Color.orange)
+                        .fill(theme.accent)
                         .frame(width: geo.size.width * currentFraction(width: geo.size.width),
                                height: dragFraction == nil ? 3 : 5)
                     Circle()
-                        .fill(Color.orange)
+                        .fill(theme.accent)
                         .frame(width: 10, height: 10)
                         .offset(x: geo.size.width * currentFraction(width: geo.size.width) - 5)
                 }

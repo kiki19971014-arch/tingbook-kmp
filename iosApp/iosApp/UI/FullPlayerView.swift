@@ -6,6 +6,7 @@ import TingBookShared
 struct FullPlayerView: View {
     @EnvironmentObject private var root: RootCoordinator
     @EnvironmentObject private var playback: PlaybackStateStore
+    @EnvironmentObject private var theme: ThemePalette
     @State private var showChapters = false
     @State private var showSleep = false
     @State private var showSkip = false
@@ -54,16 +55,16 @@ struct FullPlayerView: View {
                                         Image(systemName: "bed.double.fill").font(.system(size: 11))
                                         Text(sleepBadgeText).font(.caption2).lineLimit(1)
                                     }
-                                    .foregroundColor(.orange)
+                                    .foregroundColor(theme.accent)
                                     .padding(.horizontal, 10)
                                     .padding(.vertical, 4)
-                                    .background(Color.orange.opacity(0.12))
+                                    .background(theme.accent.opacity(0.12))
                                     .clipShape(Capsule())
                                 }
                             }
                         )
 
-                    BookCoverView(coverPath: coverPath, isFolder: false, accent: .orange)
+                    BookCoverView(coverPath: coverPath, isFolder: false, accent: theme.accent)
                         .frame(width: min(UIScreen.main.bounds.width - 72, 220),
                                height: min(UIScreen.main.bounds.width - 72, 220))
                         .padding(.bottom, 4)
@@ -87,7 +88,7 @@ struct FullPlayerView: View {
                         playerTool(icon: "list.bullet", label: "选集", value: nil) { showChapters = true }
                     }
                     .padding(.vertical, 10)
-                    .background(Color(UIColor.secondarySystemBackground))
+                    .background(theme.surface)
                     .cornerRadius(18)
                 }
                 .padding(.horizontal, 20)
@@ -99,7 +100,7 @@ struct FullPlayerView: View {
                         Text("正在准备播放地址…").font(.caption).foregroundColor(.secondary)
                     }
                     .padding(20)
-                    .background(Color(UIColor.secondarySystemBackground))
+                    .background(theme.surface)
                     .cornerRadius(12)
                 }
             }

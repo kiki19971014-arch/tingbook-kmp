@@ -4,6 +4,7 @@ import TingBookShared
 /// P6 T02 书源导入二级页：夸克卡 / 百度卡 / 本地音频卡 / 退出登录，对齐 Android SourceImportScreen。
 struct SourceImportView: View {
     @EnvironmentObject private var root: RootCoordinator
+    @EnvironmentObject private var theme: ThemePalette
     @State private var quarkCookie = ""
     @State private var quarkFid = ""
     @State private var quarkFidName = ""
@@ -57,7 +58,7 @@ struct SourceImportView: View {
                     // ===== 本地音频 =====
                     VStack(alignment: .leading, spacing: 10) {
                         HStack(spacing: 8) {
-                            Image(systemName: "folder.fill").foregroundColor(.orange)
+                            Image(systemName: "folder.fill").foregroundColor(theme.accent)
                             Text("本地音频").font(.headline)
                         }
                         Text("选择授权文件夹，每个子文件夹 = 一本书")
@@ -70,7 +71,7 @@ struct SourceImportView: View {
                         } else {
                             Text("已授权：\(localRoot)")
                                 .font(.caption)
-                                .foregroundColor(.orange)
+                                .foregroundColor(theme.accent)
                                 .lineLimit(2)
                         }
                         Button("选择本地文件夹") { showLocalPicker = true }
@@ -82,7 +83,7 @@ struct SourceImportView: View {
                         }
                     }
                     .padding()
-                    .background(Color(UIColor.secondarySystemBackground))
+                    .background(theme.surface)
                     .cornerRadius(12)
 
                     Spacer(minLength: 30)
@@ -158,7 +159,7 @@ struct SourceImportView: View {
     ) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
-                Image(systemName: icon).foregroundColor(.orange)
+                Image(systemName: icon).foregroundColor(theme.accent)
                 Text(title).font(.headline)
             }
             Text(description).font(.footnote).foregroundColor(.secondary)
@@ -171,8 +172,8 @@ struct SourceImportView: View {
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Image(systemName: "checkmark.circle.fill").foregroundColor(.orange)
-                        Text("已登录").foregroundColor(.orange).font(.subheadline)
+                        Image(systemName: "checkmark.circle.fill").foregroundColor(theme.accent)
+                        Text("已登录").foregroundColor(theme.accent).font(.subheadline)
                     }
                     Text("听书目录：\(dirName.isEmpty ? "未选择" : dirName)")
                         .font(.caption)
@@ -180,7 +181,7 @@ struct SourceImportView: View {
                 }
                 .padding(10)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Color.orange.opacity(0.1))
+                .background(theme.accent.opacity(0.1))
                 .cornerRadius(8)
 
                 Button(dirReady ? "更换听书文件夹" : "选择听书文件夹", action: onPickDir)
@@ -192,7 +193,7 @@ struct SourceImportView: View {
             }
         }
         .padding()
-        .background(Color(UIColor.secondarySystemBackground))
+        .background(theme.surface)
         .cornerRadius(12)
     }
 
@@ -232,12 +233,13 @@ struct SourceImportView: View {
     }
 }
 
-/// 主按钮样式（iOS 14 兼容）
+/// 主按钮样式（iOS 14 兼容）：ButtonStyle 不注入 @EnvironmentObject，
+/// 使用根视图 `.accentColor(theme.accent)` 派发的 Color.accentColor 保证 13 套配色统一生效。
 struct PrimaryP6ButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .padding(.vertical, 10)
-            .background(Color.orange.opacity(configuration.isPressed ? 0.75 : 1))
+            .background(Color.accentColor.opacity(configuration.isPressed ? 0.75 : 1))
             .foregroundColor(.white)
             .cornerRadius(8)
     }

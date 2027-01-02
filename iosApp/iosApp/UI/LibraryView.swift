@@ -4,6 +4,7 @@ import TingBookShared
 /// P6 T03 书架页：3 源 Tab（默认夸克，无「全部」）+ 3 列网格 + 搜索 + 手动刷新 + flat 子书架模式
 struct LibraryView: View {
     @EnvironmentObject private var root: RootCoordinator
+    @EnvironmentObject private var theme: ThemePalette
     @State private var flatGroupId: String?
     @State private var source = "QUARK"
     @State private var query = ""
@@ -51,7 +52,7 @@ struct LibraryView: View {
                 sourceTab(entry: entry)
             }
         }
-        .background(Color(UIColor.systemBackground))
+        .background(theme.background)
     }
 
     private func sourceTab(entry: (id: String, title: String)) -> some View {
@@ -63,9 +64,9 @@ struct LibraryView: View {
             VStack(spacing: 4) {
                 Text(entry.title)
                     .font(.subheadline)
-                    .foregroundColor(selected ? .orange : .secondary)
+                    .foregroundColor(selected ? theme.accent : .secondary)
                 Rectangle()
-                    .fill(selected ? Color.orange : Color.clear)
+                    .fill(selected ? theme.accent : Color.clear)
                     .frame(height: 2)
             }
             .frame(maxWidth: .infinity)
@@ -93,7 +94,7 @@ struct LibraryView: View {
         VStack(spacing: 12) {
             Image(systemName: "books.vertical")
                 .font(.system(size: 56))
-                .foregroundColor(.orange.opacity(0.5))
+                .foregroundColor(theme.accent.opacity(0.5))
             Text("书架空空的").font(.title3)
             Text("在「设置」里配置本地目录、夸克或百度网盘，然后点右上角刷新即可导入书单。")
                 .font(.footnote)
@@ -113,7 +114,7 @@ struct LibraryView: View {
                 ForEach(items) { item in
                     LibraryCardView(
                         item: item,
-                        accent: .orange,
+                        accent: theme.accent,
                         onTap: { open(item) },
                         onContinue: { play(item) }
                     )

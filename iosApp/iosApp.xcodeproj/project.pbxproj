@@ -20,7 +20,7 @@
 		B1000000000000000000000B /* BaiduLoginView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000B /* BaiduLoginView.swift */; };
 		B1000000000000000000000C /* LocalFolderPicker.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000C /* LocalFolderPicker.swift */; };
 		B1000000000000000000000D /* LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000D /* LibraryView.swift */; };
-		B1000000000000000000000E /* FolderBrowserView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000E /* FolderBrowserView.swift */; };
+		B10000000000000000000023 /* ThemePalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000023 /* ThemePalette.swift */; };
 		B1000000000000000000000F /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000F /* PlayerView.swift */; };
 		B10000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* SettingsView.swift */; };
 		B10000000000000000000011 /* CallbackAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* CallbackAdapters.swift */; };
@@ -74,7 +74,7 @@
 		F1000000000000000000000B /* BaiduLoginView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaiduLoginView.swift; sourceTree = "<group>"; };
 		F1000000000000000000000C /* LocalFolderPicker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalFolderPicker.swift; sourceTree = "<group>"; };
 		F1000000000000000000000D /* LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryView.swift; sourceTree = "<group>"; };
-		F1000000000000000000000E /* FolderBrowserView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderBrowserView.swift; sourceTree = "<group>"; };
+		F10000000000000000000023 /* ThemePalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemePalette.swift; sourceTree = "<group>"; };
 		F1000000000000000000000F /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		F10000000000000000000010 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F10000000000000000000011 /* CallbackAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallbackAdapters.swift; sourceTree = "<group>"; };
@@ -135,6 +135,7 @@
 				G10000000000000000000005 /* Bridge */,
 				G10000000000000000000006 /* Sources */,
 				G10000000000000000000007 /* UI */,
+				G1000000000000000000000A /* Theme */,
 			);
 			path = iosApp;
 			sourceTree = "<group>";
@@ -185,7 +186,6 @@
 			isa = PBXGroup;
 			children = (
 				F1000000000000000000000D /* LibraryView.swift */,
-				F1000000000000000000000E /* FolderBrowserView.swift */,
 				F1000000000000000000000F /* PlayerView.swift */,
 				F10000000000000000000010 /* SettingsView.swift */,
 				F10000000000000000000015 /* SourceImportView.swift */,
@@ -203,6 +203,14 @@
 				F10000000000000000000022 /* BookDetailView.swift */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		G1000000000000000000000A /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				F10000000000000000000023 /* ThemePalette.swift */,
+			);
+			path = Theme;
 			sourceTree = "<group>";
 		};
 		G10000000000000000000008 /* Frameworks */ = {
@@ -327,7 +335,7 @@
 				B1000000000000000000000B /* BaiduLoginView.swift in Sources */,
 				B1000000000000000000000C /* LocalFolderPicker.swift in Sources */,
 				B1000000000000000000000D /* LibraryView.swift in Sources */,
-				B1000000000000000000000E /* FolderBrowserView.swift in Sources */,
+				B10000000000000000000023 /* ThemePalette.swift in Sources */,
 				B1000000000000000000000F /* PlayerView.swift in Sources */,
 				B10000000000000000000010 /* SettingsView.swift in Sources */,
 				B10000000000000000000011 /* CallbackAdapters.swift in Sources */,

@@ -5,6 +5,7 @@ import TingBookShared
 struct AppRootView: View {
     @StateObject private var root = RootCoordinator()
     @StateObject private var playback = PlaybackStateStore()
+    @StateObject private var theme = ThemePalette()
     @State private var showAlert = false
 
     var body: some View {
@@ -27,7 +28,7 @@ struct AppRootView: View {
             ForEach(Array(root.overlays.enumerated()), id: \.offset) { index, route in
                 overlay(for: route)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(Color(UIColor.systemBackground).ignoresSafeArea())
+                    .background(theme.background.ignoresSafeArea())
                     .zIndex(Double(index + 1))
                     .transition(.move(edge: .trailing))
                     .gesture(
@@ -47,8 +48,12 @@ struct AppRootView: View {
                     .zIndex(50)
             }
         }
+        .background(theme.background.edgesIgnoringSafeArea(.all))
         .environmentObject(root)
         .environmentObject(playback)
+        .environmentObject(theme)
+        .preferredColorScheme(theme.colorScheme)
+        .accentColor(theme.accent)
         .alert(isPresented: $showAlert) {
             Alert(
                 title: Text("书单刷新"),
