@@ -26,6 +26,7 @@
 		B10000000000000000000011 /* CallbackAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* CallbackAdapters.swift */; };
 		B20000000000000000000001 /* TingBookShared.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
 		B20000000000000000000002 /* TingBookShared.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
+		B30000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -62,6 +63,7 @@
 		F10000000000000000000011 /* CallbackAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallbackAdapters.swift; sourceTree = "<group>"; };
 		F20000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F20000000000000000000002 /* TingBookShared.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TingBookShared.xcframework; path = ../shared/build/xcframeworks/TingBookShared.xcframework; sourceTree = "<group>"; };
+		F20000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		P10000000000000000000001 /* iosApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = iosApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -91,6 +93,7 @@
 			children = (
 				F10000000000000000000001 /* iosAppApp.swift */,
 				F20000000000000000000001 /* Info.plist */,
+				F20000000000000000000003 /* Assets.xcassets */,
 				G10000000000000000000003 /* Bootstrap */,
 				G10000000000000000000004 /* Playback */,
 				G10000000000000000000005 /* Bridge */,
@@ -227,6 +230,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B30000000000000000000001 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -321,6 +325,7 @@
 		E10000000000000000000001 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -343,6 +348,7 @@
 		E10000000000000000000002 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGNING_ALLOWED = NO;
 				CODE_SIGNING_REQUIRED = NO;
 				FRAMEWORK_SEARCH_PATHS = (
