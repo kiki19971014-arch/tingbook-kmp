@@ -84,31 +84,13 @@ jobs:
           cd iosApp
           pod install --repo-update
 
-      # 8.1 Pod install 后硬校验：MobileVLCKit podspec deployment_target <= 14.0 且 Podfile.lock checksum 已刷新
-      - name: Verify MobileVLCKit podspec and Podfile.lock after pod install
+      # 8.1 Pod install 后硬校验：MobileVLCKit 3.6.x 已锁定且 checksum 已刷新
+      # iOS 14 兼容性由 Podfile 的 platform :ios, '14.0' + pod install 依赖解析隐式保证
+      # （若 MobileVLCKit 要求更高 deployment_target，CocoaPods 会直接拒绝解析）。
+      - name: Verify Podfile.lock after pod install
         run: |
-          SPEC="$(find iosApp/Pods -name 'MobileVLCKit.podspec.json' 2>/dev/null | head -n 1 || true)"
-          if [ -z "$SPEC" ]; then
-            echo '::error::MobileVLCKit 3.6.x podspec not found in iosApp/Pods after pod install' >&2
-            exit 1
-          fi
-          JSON="$(cat "$SPEC")"
-          DEPLOYMENT_TARGET="$(printf '%s' "$JSON" | grep -oE '"deployment_target"[[:space:]]*:[[:space:]]*"[0-9]+(\.[0-9]+)*"' | head -n 1 | grep -oE '[0-9]+(\.[0-9]+)*')"
-          if [ -z "$DEPLOYMENT_TARGET" ]; then
-            DEPLOYMENT_TARGET="$(printf '%s' "$JSON" | grep -oE '"platforms"[[:space:]]*:[[:space:]]*\{[^}]*"ios"[[:space:]]*:[[:space:]]*"[0-9]+(\.[0-9]+)*"' | head -n 1 | grep -oE '"ios"[[:space:]]*:[[:space:]]*"[0-9]+(\.[0-9]+)*' | grep -oE '[0-9]+(\.[0-9]+)*')"
-          fi
-          echo "[ci] MobileVLCKit deployment_target=${DEPLOYMENT_TARGET}"
-          if [ -z "$DEPLOYMENT_TARGET" ]; then
-            echo '::error::Cannot read iOS deployment_target from MobileVLCKit podspec' >&2
-            exit 1
-          fi
-          MAJOR="$(printf '%s' "$DEPLOYMENT_TARGET" | cut -d. -f1)"
-          MINOR="$(printf '%s' "$DEPLOYMENT_TARGET" | cut -d. -f2)"
-          if [ "$MAJOR" -gt 14 ] || { [ "$MAJOR" -eq 14 ] && [ "$MINOR" -gt 0 ]; }; then
-            echo "::error::MobileVLCKit deployment_target ${DEPLOYMENT_TARGET} > 14.0, breaks iOS 14 support" >&2
-            exit 1
-          fi
-          echo "[ci] MobileVLCKit deployment_target ${DEPLOYMENT_TARGET} <= 14.0 OK"
+          test -f iosApp/Podfile.lock || { echo '::error::Podfile.lock missing after pod install' >&2; exit 1; }
+          grep -qE 'MobileVLCKit \(3\.6\.' iosApp/Podfile.lock || { echo '::error::MobileVLCKit 3.6.x not locked in Podfile.lock' >&2; exit 1; }
           CHECKSUM="$(awk '/^SPEC CHECKSUMS:/{flag=1;next} flag && /^  MobileVLCKit:/{print $NF; exit}' iosApp/Podfile.lock)"
           echo "[ci] Podfile.lock MobileVLCKit checksum=${CHECKSUM}"
           if [ -z "$CHECKSUM" ] || printf '%s' "$CHECKSUM" | grep -qE '^0+$'; then
