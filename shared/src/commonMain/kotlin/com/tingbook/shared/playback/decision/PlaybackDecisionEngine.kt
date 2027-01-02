@@ -349,7 +349,8 @@ class PlaybackDecisionEngine(initialState: PlaybackState = PlaybackState()) {
                 suppressResumeTrackId = null,
                 currentBookId = bookId,
                 positionMs = 0L,
-                durationMs = 0L
+                durationMs = 0L,
+                isPlaying = true
             )
             emit(PlaybackCommand.ClearError)
 

@@ -14,6 +14,7 @@ import com.tingbook.shared.net.HttpClientFactory
 import com.tingbook.shared.net.SetCookieParser
 import com.tingbook.shared.platform.currentTimeMillis
 import com.tingbook.shared.playback.RemoteProfile
+import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.request.setBody
@@ -40,6 +41,18 @@ class QuarkSource(
     val currentCookie: String get() = cookie
     override val sourceType: SourceType = SourceType.QUARK
     private val base = "https://drive-h.quark.cn"
+
+    /** scan() 递归列目录复用同一个 HttpClient，避免每目录重建 NSURLSession + TLS 握手 */
+    private var listHttpClient: HttpClient? = null
+
+    private fun listClient(): HttpClient =
+        listHttpClient ?: HttpClientFactory.create().also { listHttpClient = it }
+
+    /** 释放列目录复用的客户端；scan() 在 finally 中调用，单次 list() 由调用方负责 */
+    fun close() {
+        listHttpClient?.close()
+        listHttpClient = null
+    }
 
     companion object {
         const val WEB_UA: String = RemoteProfile.WEB_UA
@@ -137,9 +150,9 @@ class QuarkSource(
         }
     }
 
-    /** 列出目录全部内容（可靠分页），200/页、maxPages=100 */
+    /** 列出目录全部内容（可靠分页），200/页、maxPages=100；复用实例内共享 client */
     suspend fun list(fid: String = "0"): Result<List<QFile>> {
-        val client = HttpClientFactory.create()
+        val client = listClient()
         return try {
             val result = mutableListOf<QFile>()
             var page = 1
@@ -186,8 +199,6 @@ class QuarkSource(
             Result.success(result)
         } catch (e: Exception) {
             Result.failure(Exception("读取目录失败：${e.message}"))
-        } finally {
-            client.close()
         }
     }
 
@@ -443,7 +454,11 @@ class QuarkSource(
             }
         }
 
-        walk(root, rootName.ifBlank { "夸克书单" }, 0, emptyList(), emptyList())
-        return ScanResult(books.toList(), tracksMap.toMap())
+        try {
+            walk(root, rootName.ifBlank { "夸克书单" }, 0, emptyList(), emptyList())
+            return ScanResult(books.toList(), tracksMap.toMap())
+        } finally {
+            close()
+        }
     }
 }

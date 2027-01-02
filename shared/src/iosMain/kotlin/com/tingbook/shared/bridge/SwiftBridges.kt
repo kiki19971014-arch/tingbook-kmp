@@ -355,36 +355,49 @@ object DarwinRemoteListing {
 
     fun listDirectory(sourceName: String, directory: String, cookie: String, callback: DarwinFileListCallback) {
         ioScope.launch {
-            runCatching {
-                when (sourceName.uppercase()) {
-                    "QUARK" -> QuarkSource(cookie).list(directory).fold(
-                        onSuccess = { files -> files.map { DarwinFileItem(it.name, it.fid, it.isDir, it.size, "") } },
-                        onFailure = { return@launch callback.invoke(emptyList(), it.message.orEmpty()) }
-                    )
-                    "BAIDU" -> BaiduSource(cookie).list(directory).fold(
-                        onSuccess = { files -> files.map { DarwinFileItem(it.name, it.path, it.isDir, it.size, "") } },
-                        onFailure = { return@launch callback.invoke(emptyList(), it.message.orEmpty()) }
-                    )
-                    "WEBDAV" -> {
-                        val creds = PlatformBridge.credentialsProvider().current()
-                        val config = WebDavConfig(
-                            serverUrl = PlatformBridge.keyValueStore(SettingsKeys.STORE_NAME)
-                                .getString(SettingsKeys.SERVER_URL),
-                            username = creds.webDavAuth?.username.orEmpty(),
-                            password = creds.webDavAuth?.password.orEmpty(),
-                            rootPath = PlatformBridge.keyValueStore(SettingsKeys.STORE_NAME)
-                                .getString(SettingsKeys.ROOT_PATH)
-                        )
-                        WebDavSource(config).scan().books.map { book ->
-                            DarwinFileItem(book.title, book.path, true, 0L, "")
+            var quark: QuarkSource? = null
+            var baidu: BaiduSource? = null
+            try {
+                runCatching {
+                    when (sourceName.uppercase()) {
+                        "QUARK" -> {
+                            val source = QuarkSource(cookie).also { quark = it }
+                            source.list(directory).fold(
+                                onSuccess = { files -> files.map { DarwinFileItem(it.name, it.fid, it.isDir, it.size, "") } },
+                                onFailure = { return@launch callback.invoke(emptyList(), it.message.orEmpty()) }
+                            )
                         }
+                        "BAIDU" -> {
+                            val source = BaiduSource(cookie).also { baidu = it }
+                            source.list(directory).fold(
+                                onSuccess = { files -> files.map { DarwinFileItem(it.name, it.path, it.isDir, it.size, "") } },
+                                onFailure = { return@launch callback.invoke(emptyList(), it.message.orEmpty()) }
+                            )
+                        }
+                        "WEBDAV" -> {
+                            val creds = PlatformBridge.credentialsProvider().current()
+                            val config = WebDavConfig(
+                                serverUrl = PlatformBridge.keyValueStore(SettingsKeys.STORE_NAME)
+                                    .getString(SettingsKeys.SERVER_URL),
+                                username = creds.webDavAuth?.username.orEmpty(),
+                                password = creds.webDavAuth?.password.orEmpty(),
+                                rootPath = PlatformBridge.keyValueStore(SettingsKeys.STORE_NAME)
+                                    .getString(SettingsKeys.ROOT_PATH)
+                            )
+                            WebDavSource(config).scan().books.map { book ->
+                                DarwinFileItem(book.title, book.path, true, 0L, "")
+                            }
+                        }
+                        else -> emptyList()
                     }
-                    else -> emptyList()
-                }
-            }.fold(
-                onSuccess = { callback.invoke(it, "") },
-                onFailure = { callback.invoke(emptyList(), it.message.orEmpty()) }
-            )
+                }.fold(
+                    onSuccess = { callback.invoke(it, "") },
+                    onFailure = { callback.invoke(emptyList(), it.message.orEmpty()) }
+                )
+            } finally {
+                quark?.close()
+                baidu?.close()
+            }
         }
     }
 }

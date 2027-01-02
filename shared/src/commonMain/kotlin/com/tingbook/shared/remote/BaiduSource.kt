@@ -12,6 +12,7 @@ import com.tingbook.shared.model.SourceType
 import com.tingbook.shared.model.Track
 import com.tingbook.shared.net.HttpClientFactory
 import com.tingbook.shared.playback.RemoteProfile
+import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.request
 import io.ktor.client.statement.bodyAsText
@@ -46,6 +47,18 @@ class BaiduSource(
 
     val currentCookie: String get() = cookie
     override val sourceType: SourceType = SourceType.BAIDU
+
+    /** scan() 递归列目录复用同一个 HttpClient，避免每目录重建 NSURLSession + TLS 握手 */
+    private var listHttpClient: HttpClient? = null
+
+    private fun listClient(): HttpClient =
+        listHttpClient ?: HttpClientFactory.create().also { listHttpClient = it }
+
+    /** 释放列目录复用的客户端；scan() 在 finally 中调用，单次 list() 由调用方负责 */
+    fun close() {
+        listHttpClient?.close()
+        listHttpClient = null
+    }
 
     /** crack 接口统一请求头：五头缺一返回 errno=-9 */
     private fun headers(): Map<String, String> = mapOf(
@@ -89,7 +102,7 @@ class BaiduSource(
     }
 
     suspend fun list(dirPath: String): Result<List<BaiduFile>> {
-        val client = HttpClientFactory.create()
+        val client = listClient()
         return try {
             val result = mutableListOf<BaiduFile>()
             var start = 0
@@ -130,8 +143,6 @@ class BaiduSource(
             Result.success(result)
         } catch (e: Exception) {
             Result.failure(Exception("读取目录失败：${e.message}"))
-        } finally {
-            client.close()
         }
     }
 
@@ -297,7 +308,11 @@ class BaiduSource(
             }
         }
 
-        walk("", root, rootName.ifBlank { "书单" }, 0, emptyList(), emptyList())
-        return ScanResult(books.toList(), tracksMap.toMap())
+        try {
+            walk("", root, rootName.ifBlank { "书单" }, 0, emptyList(), emptyList())
+            return ScanResult(books.toList(), tracksMap.toMap())
+        } finally {
+            close()
+        }
     }
 }
