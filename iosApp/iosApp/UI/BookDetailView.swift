@@ -62,8 +62,10 @@ struct BookDetailView: View {
                         .padding(.bottom, 16)
                     }
                     .onAppear {
-                        // 无动画 scrollTo，只在打开/集号变化/搜索词变化时定位，手动滑动不抢焦点
-                        if let id = anchorTrackId { proxy.scrollTo(id, anchor: .top) }
+                        // 延后到 load() 填充 tracks 之后再无动画定位，避免与同级 .onAppear(perform: load) 顺序竞争
+                        DispatchQueue.main.async {
+                            if let id = anchorTrackId { proxy.scrollTo(id, anchor: .top) }
+                        }
                     }
                     .onChange(of: currentIndex) { index in
                         if index < 0 {

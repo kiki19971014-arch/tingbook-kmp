@@ -58,7 +58,7 @@ struct RecentView: View {
             rowContent(item)
                 .background(theme.background)
                 .offset(x: rowOffset)
-                .gesture(
+                .simultaneousGesture(
                     DragGesture(minimumDistance: 12, coordinateSpace: .local)
                         .onChanged { value in
                             if draggingBookId != bookId {
