@@ -46,6 +46,12 @@ struct QuarkLoginView: View {
     @StateObject private var controller = QuarkLoginController()
     @State private var cookieText = ""
     @State private var status = "请在 WebView 中登录夸克网盘，登录后自动读取；若未自动读取，等两秒再点『读取 Cookie』"
+    @State private var saving = false
+    @State private var onSaved: ((String) -> Void)?
+
+    init(onSaved: ((String) -> Void)? = nil) {
+        _onSaved = State(initialValue: onSaved)
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -72,10 +78,10 @@ struct QuarkLoginView: View {
             }
             .frame(height: 120)
 
-            Button("保存并启用夸克 Cookie") {
+            Button(saving ? "正在校验…" : "保存并启用夸克 Cookie") {
                 saveCookie(cookieText)
             }
-            .disabled(cookieText.isEmpty)
+            .disabled(cookieText.isEmpty || saving)
             .padding()
         }
         .navigationBarTitle("夸克登录", displayMode: .inline)
@@ -95,12 +101,32 @@ struct QuarkLoginView: View {
     }
 
     private func saveCookie(_ cookie: String) {
-        guard !cookie.isEmpty else { return }
-        KeychainStore.shared.set(cookie, for: "quark_cookie")
-        DarwinPlatformRegistration.shared.putSettingsString(key: "quark_cookie", value: cookie, commit: true)
-        DarwinPlatformRegistration.shared.updateQuarkCookieMirror(cookie: cookie)
-        status = "已保存到 Keychain 与 P3 镜像"
-        presentation.wrappedValue.dismiss()
+        guard !cookie.isEmpty, !saving else { return }
+        saving = true
+        status = "正在校验夸克登录态与下载签名…"
+        let adapter = DarwinValidateCallbackAdapter { [weak self] finalCookie, error in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.saving = false
+                if !error.isEmpty {
+                    self.status = "登录失败：\(error)"
+                    return
+                }
+                let accepted = finalCookie.isEmpty ? cookie : finalCookie
+                KeychainStore.shared.set(accepted, for: "quark_cookie")
+                DarwinPlatformRegistration.shared.putSettingsString(
+                    key: "quark_cookie", value: accepted, commit: true
+                )
+                DarwinPlatformRegistration.shared.saveCredentialSnapshot(
+                    quarkCookie: accepted,
+                    baiduCookie: KeychainStore.shared.string(for: "baidu_cookie") ?? ""
+                )
+                DarwinPlatformRegistration.shared.updateQuarkCookieMirror(cookie: accepted)
+                self.presentation.wrappedValue.dismiss()
+                self.onSaved?(accepted)
+            }
+        }
+        SharedLibraryScanner.shared.validateCookie(sourceName: "QUARK", cookie: cookie, callback: adapter)
     }
 }
 

@@ -44,6 +44,12 @@ struct BaiduLoginView: View {
     @StateObject private var controller = BaiduLoginController()
     @State private var cookieText = ""
     @State private var status = "请在 WebView 中登录百度网盘"
+    @State private var saving = false
+    @State private var onSaved: ((String) -> Void)?
+
+    init(onSaved: ((String) -> Void)? = nil) {
+        _onSaved = State(initialValue: onSaved)
+    }
 
     var body: some View {
         VStack(spacing: 8) {
@@ -70,8 +76,8 @@ struct BaiduLoginView: View {
             }
             .frame(height: 120)
 
-            Button("保存并启用百度 Cookie") { saveCookie(cookieText) }
-                .disabled(cookieText.isEmpty)
+            Button(saving ? "正在校验…" : "保存并启用百度 Cookie") { saveCookie(cookieText) }
+                .disabled(cookieText.isEmpty || saving)
                 .padding()
         }
         .navigationBarTitle("百度登录", displayMode: .inline)
@@ -91,15 +97,31 @@ struct BaiduLoginView: View {
     }
 
     private func saveCookie(_ cookie: String) {
-        guard !cookie.isEmpty else { return }
-        KeychainStore.shared.set(cookie, for: "baidu_cookie")
-        DarwinPlatformRegistration.shared.putSettingsString(key: "baidu_cookie", value: cookie, commit: true)
-        DarwinPlatformRegistration.shared.saveCredentialSnapshot(
-            quarkCookie: KeychainStore.shared.string(for: "quark_cookie") ?? "",
-            baiduCookie: cookie
-        )
-        status = "已保存到 Keychain 与 P3 镜像"
-        presentation.wrappedValue.dismiss()
+        guard !cookie.isEmpty, !saving else { return }
+        saving = true
+        status = "正在校验百度登录态…"
+        let adapter = DarwinValidateCallbackAdapter { [weak self] finalCookie, error in
+            DispatchQueue.main.async {
+                guard let self = self else { return }
+                self.saving = false
+                if !error.isEmpty {
+                    self.status = "登录失败：\(error)"
+                    return
+                }
+                let accepted = finalCookie.isEmpty ? cookie : finalCookie
+                KeychainStore.shared.set(accepted, for: "baidu_cookie")
+                DarwinPlatformRegistration.shared.putSettingsString(
+                    key: "baidu_cookie", value: accepted, commit: true
+                )
+                DarwinPlatformRegistration.shared.saveCredentialSnapshot(
+                    quarkCookie: KeychainStore.shared.string(for: "quark_cookie") ?? "",
+                    baiduCookie: accepted
+                )
+                self.presentation.wrappedValue.dismiss()
+                self.onSaved?(accepted)
+            }
+        }
+        SharedLibraryScanner.shared.validateCookie(sourceName: "BAIDU", cookie: cookie, callback: adapter)
     }
 }
 

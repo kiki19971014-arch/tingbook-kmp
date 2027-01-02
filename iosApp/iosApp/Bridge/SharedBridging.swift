@@ -12,11 +12,18 @@ typealias SharedRemote = DarwinRemoteListing
 typealias SharedSettingsCallback = SettingsSnapshotCallback
 typealias SharedCancelHandle = CancelHandle
 typealias SharedFileItem = DarwinFileItem
+typealias SharedLibraryScanner = DarwinLibraryScanner
+typealias SharedPlaybackBridge = DarwinPlaybackBridge
+typealias SharedLibraryItem = DarwinLibraryItem
+typealias SharedLibrarySnapshot = DarwinLibrarySnapshot
+typealias SharedRecentItem = DarwinRecentItem
+typealias SharedLocalAudioEntry = DarwinLocalAudioEntry
+typealias SharedPlaybackSnapshot = DarwinPlaybackSnapshot
 
-/// 全局安全主线程泵：所有 PlaybackCoordinator.onEvent 均在主线程调用。
+/// 全局安全主线程泵：所有 PlaybackCoordinator.onEvent 均在主线程经 DarwinPlaybackBridge 分级广播。
 func pumpOnMain(_ event: PlaybackEvent) {
     let pump = {
-        _ = DarwinBootstrap.shared.coordinator?.onEvent(event: event)
+        DarwinPlaybackBridge.shared.pump(event: event)
     }
     if Thread.isMainThread {
         pump()

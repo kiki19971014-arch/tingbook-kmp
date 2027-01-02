@@ -24,6 +24,23 @@
 		B1000000000000000000000F /* PlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000000F /* PlayerView.swift */; };
 		B10000000000000000000010 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000010 /* SettingsView.swift */; };
 		B10000000000000000000011 /* CallbackAdapters.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000011 /* CallbackAdapters.swift */; };
+		B10000000000000000000012 /* RootCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000012 /* RootCoordinator.swift */; };
+		B10000000000000000000013 /* AppRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000013 /* AppRootView.swift */; };
+		B10000000000000000000014 /* PlaybackStateStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000014 /* PlaybackStateStore.swift */; };
+		B10000000000000000000015 /* SourceImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000015 /* SourceImportView.swift */; };
+		B10000000000000000000016 /* CloudDirPickerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000016 /* CloudDirPickerView.swift */; };
+		B10000000000000000000017 /* LocalLibraryScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000017 /* LocalLibraryScanner.swift */; };
+		B10000000000000000000018 /* LibraryCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000018 /* LibraryCardView.swift */; };
+		B10000000000000000000019 /* BookCoverView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000019 /* BookCoverView.swift */; };
+		B1000000000000000000001A /* MiniPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001A /* MiniPlayerView.swift */; };
+		B1000000000000000000001B /* FullPlayerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001B /* FullPlayerView.swift */; };
+		B1000000000000000000001C /* PlayerProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001C /* PlayerProgressBar.swift */; };
+		B1000000000000000000001D /* PlayerTransportBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001D /* PlayerTransportBar.swift */; };
+		B1000000000000000000001E /* ChapterListSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001E /* ChapterListSheet.swift */; };
+		B1000000000000000000001F /* SleepTimerDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1000000000000000000001F /* SleepTimerDialog.swift */; };
+		B10000000000000000000020 /* SkipMenuSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000020 /* SkipMenuSheet.swift */; };
+		B10000000000000000000021 /* RecentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000021 /* RecentView.swift */; };
+		B10000000000000000000022 /* BookDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10000000000000000000022 /* BookDetailView.swift */; };
 		B20000000000000000000001 /* TingBookShared.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
 		B20000000000000000000002 /* TingBookShared.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = F20000000000000000000002 /* TingBookShared.xcframework */; };
 		B30000000000000000000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F20000000000000000000003 /* Assets.xcassets */; };
@@ -61,6 +78,23 @@
 		F1000000000000000000000F /* PlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
 		F10000000000000000000010 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F10000000000000000000011 /* CallbackAdapters.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallbackAdapters.swift; sourceTree = "<group>"; };
+		F10000000000000000000012 /* RootCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootCoordinator.swift; sourceTree = "<group>"; };
+		F10000000000000000000013 /* AppRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppRootView.swift; sourceTree = "<group>"; };
+		F10000000000000000000014 /* PlaybackStateStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackStateStore.swift; sourceTree = "<group>"; };
+		F10000000000000000000015 /* SourceImportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SourceImportView.swift; sourceTree = "<group>"; };
+		F10000000000000000000016 /* CloudDirPickerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CloudDirPickerView.swift; sourceTree = "<group>"; };
+		F10000000000000000000017 /* LocalLibraryScanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalLibraryScanner.swift; sourceTree = "<group>"; };
+		F10000000000000000000018 /* LibraryCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryCardView.swift; sourceTree = "<group>"; };
+		F10000000000000000000019 /* BookCoverView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookCoverView.swift; sourceTree = "<group>"; };
+		F1000000000000000000001A /* MiniPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayerView.swift; sourceTree = "<group>"; };
+		F1000000000000000000001B /* FullPlayerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FullPlayerView.swift; sourceTree = "<group>"; };
+		F1000000000000000000001C /* PlayerProgressBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerProgressBar.swift; sourceTree = "<group>"; };
+		F1000000000000000000001D /* PlayerTransportBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerTransportBar.swift; sourceTree = "<group>"; };
+		F1000000000000000000001E /* ChapterListSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChapterListSheet.swift; sourceTree = "<group>"; };
+		F1000000000000000000001F /* SleepTimerDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepTimerDialog.swift; sourceTree = "<group>"; };
+		F10000000000000000000020 /* SkipMenuSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SkipMenuSheet.swift; sourceTree = "<group>"; };
+		F10000000000000000000021 /* RecentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentView.swift; sourceTree = "<group>"; };
+		F10000000000000000000022 /* BookDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookDetailView.swift; sourceTree = "<group>"; };
 		F20000000000000000000001 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		F20000000000000000000002 /* TingBookShared.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = TingBookShared.xcframework; path = ../shared/build/xcframeworks/TingBookShared.xcframework; sourceTree = "<group>"; };
 		F20000000000000000000003 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -92,6 +126,8 @@
 			isa = PBXGroup;
 			children = (
 				F10000000000000000000001 /* iosAppApp.swift */,
+				F10000000000000000000012 /* RootCoordinator.swift */,
+				F10000000000000000000013 /* AppRootView.swift */,
 				F20000000000000000000001 /* Info.plist */,
 				F20000000000000000000003 /* Assets.xcassets */,
 				G10000000000000000000003 /* Bootstrap */,
@@ -128,6 +164,7 @@
 				F10000000000000000000007 /* SharedBridging.swift */,
 				F10000000000000000000008 /* SettingsObserveBridge.swift */,
 				F10000000000000000000011 /* CallbackAdapters.swift */,
+				F10000000000000000000014 /* PlaybackStateStore.swift */,
 			);
 			path = Bridge;
 			sourceTree = "<group>";
@@ -139,6 +176,7 @@
 				F1000000000000000000000A /* QuarkLoginView.swift */,
 				F1000000000000000000000B /* BaiduLoginView.swift */,
 				F1000000000000000000000C /* LocalFolderPicker.swift */,
+				F10000000000000000000017 /* LocalLibraryScanner.swift */,
 			);
 			path = Sources;
 			sourceTree = "<group>";
@@ -150,6 +188,19 @@
 				F1000000000000000000000E /* FolderBrowserView.swift */,
 				F1000000000000000000000F /* PlayerView.swift */,
 				F10000000000000000000010 /* SettingsView.swift */,
+				F10000000000000000000015 /* SourceImportView.swift */,
+				F10000000000000000000016 /* CloudDirPickerView.swift */,
+				F10000000000000000000018 /* LibraryCardView.swift */,
+				F10000000000000000000019 /* BookCoverView.swift */,
+				F1000000000000000000001A /* MiniPlayerView.swift */,
+				F1000000000000000000001B /* FullPlayerView.swift */,
+				F1000000000000000000001C /* PlayerProgressBar.swift */,
+				F1000000000000000000001D /* PlayerTransportBar.swift */,
+				F1000000000000000000001E /* ChapterListSheet.swift */,
+				F1000000000000000000001F /* SleepTimerDialog.swift */,
+				F10000000000000000000020 /* SkipMenuSheet.swift */,
+				F10000000000000000000021 /* RecentView.swift */,
+				F10000000000000000000022 /* BookDetailView.swift */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -280,6 +331,23 @@
 				B1000000000000000000000F /* PlayerView.swift in Sources */,
 				B10000000000000000000010 /* SettingsView.swift in Sources */,
 				B10000000000000000000011 /* CallbackAdapters.swift in Sources */,
+				B10000000000000000000012 /* RootCoordinator.swift in Sources */,
+				B10000000000000000000013 /* AppRootView.swift in Sources */,
+				B10000000000000000000014 /* PlaybackStateStore.swift in Sources */,
+				B10000000000000000000015 /* SourceImportView.swift in Sources */,
+				B10000000000000000000016 /* CloudDirPickerView.swift in Sources */,
+				B10000000000000000000017 /* LocalLibraryScanner.swift in Sources */,
+				B10000000000000000000018 /* LibraryCardView.swift in Sources */,
+				B10000000000000000000019 /* BookCoverView.swift in Sources */,
+				B1000000000000000000001A /* MiniPlayerView.swift in Sources */,
+				B1000000000000000000001B /* FullPlayerView.swift in Sources */,
+				B1000000000000000000001C /* PlayerProgressBar.swift in Sources */,
+				B1000000000000000000001D /* PlayerTransportBar.swift in Sources */,
+				B1000000000000000000001E /* ChapterListSheet.swift in Sources */,
+				B1000000000000000000001F /* SleepTimerDialog.swift in Sources */,
+				B10000000000000000000020 /* SkipMenuSheet.swift in Sources */,
+				B10000000000000000000021 /* RecentView.swift in Sources */,
+				B10000000000000000000022 /* BookDetailView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

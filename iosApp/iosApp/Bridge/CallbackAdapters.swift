@@ -54,3 +54,75 @@ final class DarwinFileListCallbackAdapter: NSObject, DarwinFileListCallback {
         onResult(items, error)
     }
 }
+
+/// 书单刷新完成回调适配器（对应 DarwinRefreshCallback）
+final class DarwinRefreshCallbackAdapter: NSObject, DarwinRefreshCallback {
+    private let onComplete: (String) -> Void
+
+    init(onComplete: @escaping (String) -> Void) {
+        self.onComplete = onComplete
+        super.init()
+    }
+
+    func invoke(errorSummary: String) {
+        onComplete(errorSummary)
+    }
+}
+
+/// Cookie 校验回调适配器（对应 DarwinValidateCallback）
+final class DarwinValidateCallbackAdapter: NSObject, DarwinValidateCallback {
+    private let onResult: (String, String) -> Void
+
+    init(onResult: @escaping (String, String) -> Void) {
+        self.onResult = onResult
+        super.init()
+    }
+
+    func invoke(finalCookie: String, error: String) {
+        onResult(finalCookie, error)
+    }
+}
+
+/// 播放快照订阅适配器（对应 DarwinPlaybackSnapshotCallback）
+final class DarwinPlaybackSnapshotCallbackAdapter: NSObject, DarwinPlaybackSnapshotCallback {
+    private let onSnapshot: (DarwinPlaybackSnapshot) -> Void
+
+    init(onSnapshot: @escaping (DarwinPlaybackSnapshot) -> Void) {
+        self.onSnapshot = onSnapshot
+        super.init()
+    }
+
+    func invoke(snapshot: DarwinPlaybackSnapshot) {
+        onSnapshot(snapshot)
+    }
+}
+
+/// 播放 tick 订阅适配器（对应 DarwinPlaybackTickCallback）
+final class DarwinPlaybackTickCallbackAdapter: NSObject, DarwinPlaybackTickCallback {
+    private let onTick: (
+        Int64, Int64, Bool, Bool, String?, String, Int32, Int64
+    ) -> Void
+
+    init(onTick: @escaping (
+        Int64, Int64, Bool, Bool, String?, String, Int32, Int64
+    ) -> Void) {
+        self.onTick = onTick
+        super.init()
+    }
+
+    func invoke(
+        positionMs: Int64,
+        durationMs: Int64,
+        isPlaying: Bool,
+        loading: Bool,
+        error: String?,
+        sleepModeName: String,
+        sleepEpisodesLeft: Int32,
+        sleepRemainingMs: Int64
+    ) {
+        onTick(
+            positionMs, durationMs, isPlaying, loading, error,
+            sleepModeName, sleepEpisodesLeft, sleepRemainingMs
+        )
+    }
+}

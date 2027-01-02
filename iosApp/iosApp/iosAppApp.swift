@@ -11,7 +11,7 @@ struct iosAppApp: App {
 
     var body: some Scene {
         WindowGroup {
-            RootTabView()
+            AppRootView()
         }
     }
 }
@@ -24,20 +24,5 @@ final class AppDelegate: NSObject, UIApplicationDelegate {
 
     func applicationWillTerminate(_ application: UIApplication) {
         DarwinBootstrap.shared.flushProgress()
-    }
-}
-
-struct RootTabView: View {
-    var body: some View {
-        TabView {
-            NavigationView { LibraryView() }
-                .tabItem { Image(systemName: "books.vertical"); Text("书架") }
-            NavigationView {
-                FolderBrowserView(initialSource: "QUARK", initialDirectory: "0", bookTitle: "目录浏览")
-            }
-            .tabItem { Image(systemName: "folder"); Text("网盘") }
-            SettingsView()
-                .tabItem { Image(systemName: "gear"); Text("设置") }
-        }
     }
 }
