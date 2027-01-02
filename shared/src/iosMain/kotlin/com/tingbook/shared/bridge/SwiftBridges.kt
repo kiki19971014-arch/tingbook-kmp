@@ -841,7 +841,7 @@ object DarwinLibraryScanner {
     ) {
         oldBooks.filter { it.id in ids }.forEach { book ->
             if (outBooks.none { it.id == book.id }) outBooks.add(book)
-            oldTracks[book.id]?.let { outTracks.putIfAbsent(book.id, it) }
+            oldTracks[book.id]?.let { if (!outTracks.containsKey(book.id)) outTracks[book.id] = it }
         }
     }
 
