@@ -94,7 +94,7 @@ struct ChapterListSheet: View {
         let isCurrent = index == playback.currentIndex
         let status: String = {
             if state?.completed == true { return "已听完" }
-            if let pos = state?.positionMs.int64Value, pos > 0 {
+            if let pos = state?.positionMs, pos > 0 {
                 return "听到 \(formatPlayerTime(pos))"
             }
             return "未听过"

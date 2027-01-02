@@ -104,12 +104,15 @@ struct QuarkLoginView: View {
         guard !cookie.isEmpty, !saving else { return }
         saving = true
         status = "正在校验夸克登录态与下载签名…"
-        let adapter = DarwinValidateCallbackAdapter { [weak self] finalCookie, error in
+        let savingBinding = $saving
+        let statusBinding = $status
+        let presentationBinding = $presentation
+        let onSavedCopy = onSaved
+        let adapter = DarwinValidateCallbackAdapter { finalCookie, error in
             DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.saving = false
+                savingBinding.wrappedValue = false
                 if !error.isEmpty {
-                    self.status = "登录失败：\(error)"
+                    statusBinding.wrappedValue = "登录失败：\(error)"
                     return
                 }
                 let accepted = finalCookie.isEmpty ? cookie : finalCookie
@@ -122,8 +125,8 @@ struct QuarkLoginView: View {
                     baiduCookie: KeychainStore.shared.string(for: "baidu_cookie") ?? ""
                 )
                 DarwinPlatformRegistration.shared.updateQuarkCookieMirror(cookie: accepted)
-                self.presentation.wrappedValue.dismiss()
-                self.onSaved?(accepted)
+                presentationBinding.wrappedValue.dismiss()
+                onSavedCopy?(accepted)
             }
         }
         SharedLibraryScanner.shared.validateCookie(sourceName: "QUARK", cookie: cookie, callback: adapter)

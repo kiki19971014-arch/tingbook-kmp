@@ -36,7 +36,7 @@ struct BookCoverView: View {
               coverPath.hasPrefix("http://") || coverPath.hasPrefix("https://") || coverPath.hasPrefix("file://"),
               let url = URL(string: coverPath) else { return }
         DispatchQueue.global(qos: .utility).async {
-            let loaded = try? Data(contentsOf: url).flatMap { UIImage(data: $0) }
+            let loaded = (try? Data(contentsOf: url)).flatMap { UIImage(data: $0) }
             DispatchQueue.main.async {
                 self.image = loaded
             }

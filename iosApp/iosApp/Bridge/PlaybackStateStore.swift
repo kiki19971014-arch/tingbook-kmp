@@ -38,7 +38,6 @@ final class PlaybackStateStore: ObservableObject {
         }
         let tick = DarwinPlaybackTickCallbackAdapter { pos, dur, playing, isLoading, err, mode, eps, remain in
             DispatchQueue.main.async {
-                guard let self = self else { return }
                 self.positionMs = pos
                 self.durationMs = dur
                 self.isPlaying = playing

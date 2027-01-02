@@ -41,6 +41,7 @@ struct SettingsView: View {
     @State private var statusSummary = "未配置"
     @State private var showThemePicker = false
     @State private var showPalettePicker = false
+    @State private var showDiagnostics = false
     @State private var showHelp = false
     @State private var showVersion = false
     @State private var toast = ""

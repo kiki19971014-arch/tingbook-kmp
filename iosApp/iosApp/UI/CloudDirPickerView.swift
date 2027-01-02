@@ -100,12 +100,14 @@ struct CloudDirPickerView: View {
     private func load() {
         loading = true
         error = ""
-        let callback = DarwinFileListCallbackAdapter { [weak self] result, err in
+        let loadingBinding = $loading
+        let errorBinding = $error
+        let itemsBinding = $items
+        let callback = DarwinFileListCallbackAdapter { result, err in
             DispatchQueue.main.async {
-                guard let self = self else { return }
-                self.loading = false
-                self.error = err
-                self.items = result.filter { $0.isFolder }
+                loadingBinding.wrappedValue = false
+                errorBinding.wrappedValue = err
+                itemsBinding.wrappedValue = result.filter { $0.isFolder }
             }
         }
         SharedRemote.shared.listDirectory(

@@ -68,7 +68,7 @@ final class LocalLibraryScanner {
                     trackPath: track.path,
                     trackTitle: track.title,
                     index: Int32(idx),
-                    size: KotlinLong(value: track.size),
+                    size: track.size,
                     ext: track.ext
                 ))
             }

@@ -60,8 +60,8 @@ struct BookDetailView: View {
     private func statusText(_ trackId: String) -> String {
         guard let state = playback.snapshot.trackStates[trackId] else { return "未听过" }
         if state.completed { return "已听完" }
-        if state.positionMs.int64Value > 0 {
-            return "听到 \(formatPlayerTime(state.positionMs.int64Value))"
+        if state.positionMs > 0 {
+            return "听到 \(formatPlayerTime(state.positionMs))"
         }
         return "未听过"
     }
